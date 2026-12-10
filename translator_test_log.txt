@@ -1,0 +1,131 @@
+﻿Loading qanastek/51-languages-classifier ...
+uv : Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate 
+limits and faster downloads.
+At line:1 char:164
++ ... F_HUB_DISABLE_PROGRESS_BARS=1; uv run test_translator.py 2>&1 | Out-F ...
++                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Warning: You ar...ster downloads.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+C:\Users\POORNACHANDRA\Desktop\RVU\university_transformer_chatbot\.venv\Lib\site-packages\huggingface_hub\file_download
+.py:150: UserWarning: `huggingface_hub` cache-system uses symlinks by default to efficiently store duplicated files 
+but your machine does not support them in C:\Users\POORNACHANDRA\.cache\huggingface\hub. Caching files will still work 
+but in a degraded version that might require more space on your disk. This warning can be disabled by setting the 
+`HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see 
+https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.
+To support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In 
+order to activate developer mode, see this article: 
+https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development
+  warnings.warn(message)
+C:\Users\POORNACHANDRA\Desktop\RVU\university_transformer_chatbot\.venv\Lib\site-packages\huggingface_hub\file_download
+.py:150: UserWarning: `huggingface_hub` cache-system uses symlinks by default to efficiently store duplicated files 
+but your machine does not support them in 
+C:\Users\POORNACHANDRA\.cache\huggingface\hub\models--qanastek--51-languages-classifier. Caching files will still work 
+but in a degraded version that might require more space on your disk. This warning can be disabled by setting the 
+`HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see 
+https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.
+To support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In 
+order to activate developer mode, see this article: 
+https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development
+  warnings.warn(message)
+Loading facebook/nllb-200-distilled-600M ... (first time: about 2.5 GB download)
+C:\Users\POORNACHANDRA\Desktop\RVU\university_transformer_chatbot\.venv\Lib\site-packages\huggingface_hub\file_download
+.py:150: UserWarning: `huggingface_hub` cache-system uses symlinks by default to efficiently store duplicated files 
+but your machine does not support them in 
+C:\Users\POORNACHANDRA\.cache\huggingface\hub\models--facebook--nllb-200-distilled-600M. Caching files will still work 
+but in a degraded version that might require more space on your disk. This warning can be disabled by setting the 
+`HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see 
+https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.
+To support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In 
+order to activate developer mode, see this article: 
+https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development
+  warnings.warn(message)
+
+What is cancer?
+  language : English (100%)
+  English  : What is cancer?
+  matched  : What is (are) Cancer?
+  answer   : Cancer begins in your cells, which are the building blocks of your body. Normally, your body forms new cells as you need
+  back     : Cancer begins in your cells, which are the building blocks of your body. Normally, your body forms new cells as you need
+[transformers] Both `max_new_tokens` (=300) and `max_length`(=200) seem to have been set. `max_new_tokens` will take 
+precedence. Please refer to the documentation for more information. 
+(https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=300) and `max_length`(=200) seem to have been set. `max_new_tokens` will take 
+precedence. Please refer to the documentation for more information. 
+(https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+
+αñòαÑêαñéαñ╕αñ░ αñòαÑìαñ»αñ╛ αñ╣αÑê?
+  language : Hindi (100%)
+  English  : What is cancer?
+  matched  : What is (are) Cancer?
+  answer   : Cancer begins in your cells, which are the building blocks of your body. Normally, your body forms new cells as you need
+  back     : αñòαÑêαñéαñ╕αñ░ αñåαñ¬αñòαÑÇ αñòαÑïαñ╢αñ┐αñòαñ╛αñôαñé αñ«αÑçαñé αñ╢αÑüαñ░αÑé αñ╣αÑïαññαñ╛ αñ╣αÑê, αñ£αÑï αñåαñ¬αñòαÑç αñ╢αñ░αÑÇαñ░ αñòαÑÇ αñçαñ«αñ╛αñ░αññ αñ╣αÑêαñéαÑñ αñ╕αñ╛αñ«αñ╛αñ¿αÑìαñ» αññαÑîαñ░ αñ¬αñ░ αñåαñ¬αñòαÑç αñ╢αñ░αÑÇαñ░ αñ«αÑçαñé αñ£αñ░αÑéαñ░αññ αñòαÑç αñàαñ¿αÑüαñ╕αñ╛αñ░ αñ¿αñÅ αñòαÑïαñ╢αñ┐αñòαñ╛αñÅ
+[transformers] Both `max_new_tokens` (=300) and `max_length`(=200) seem to have been set. `max_new_tokens` will take 
+precedence. Please refer to the documentation for more information. 
+(https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=300) and `max_length`(=200) seem to have been set. `max_new_tokens` will take 
+precedence. Please refer to the documentation for more information. 
+(https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+
+α▓òα│ìα▓»α▓╛α▓¿α│ìα▓╕α▓░α│ì α▓Äα▓éα▓ªα▓░α│çα▓¿α│ü?
+  language : Kannada (100%)
+  English  : What is cancer?
+  matched  : What is (are) Cancer?
+  answer   : Cancer begins in your cells, which are the building blocks of your body. Normally, your body forms new cells as you need
+  back     : α▓òα│ìα▓»α▓╛α▓¿α│ìα▓╕α▓░α│ì α▓¿α▓┐α▓«α│ìα▓« α▓£α│Çα▓╡α▓òα│ïα▓╢α▓ùα▓│α▓▓α│ìα▓▓α▓┐ α▓¬α│ìα▓░α▓╛α▓░α▓éα▓¡α▓╡α▓╛α▓ùα│üα▓ñα│ìα▓ñα▓ªα│å, α▓àα▓╡α│ü α▓¿α▓┐α▓«α│ìα▓« α▓ªα│çα▓╣α▓ª α▓òα▓ƒα│ìα▓ƒα▓íα▓ª α▓òα▓▓α│ìα▓▓α│üα▓ùα▓│α│ü. α▓╕α▓╛α▓«α▓╛α▓¿α│ìα▓»α▓╡α▓╛α▓ùα▓┐, α▓¿α▓┐α▓«α│ìα▓« α▓ªα│çα▓╣α▓╡α│ü α▓¿α▓┐α▓«α▓ùα│å α▓àα▓ùα▓ñα│ìα▓»α▓╡α▓┐α▓░α│üα▓╡
+[transformers] Both `max_new_tokens` (=300) and `max_length`(=200) seem to have been set. `max_new_tokens` will take 
+precedence. Please refer to the documentation for more information. 
+(https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=300) and `max_length`(=200) seem to have been set. `max_new_tokens` will take 
+precedence. Please refer to the documentation for more information. 
+(https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+
+α«¬α»üα«▒α»ìα«▒α»üα«¿α»ïα«»α»ì α«Äα«⌐α»ìα«▒α«╛α«▓α»ì α«Äα«⌐α»ìα«⌐?
+  language : Tamil (100%)
+  English  : What is cancer?
+  matched  : What is (are) Cancer?
+  answer   : Cancer begins in your cells, which are the building blocks of your body. Normally, your body forms new cells as you need
+  back     : α«¬α»üα«▒α»ìα«▒α»üα«¿α»ïα«»α»ì α«ëα«Öα»ìα«òα«│α»ì α«ëα«ƒα«▓α«┐α«⌐α»ì α«òα«ƒα»ìα«ƒα«┐α«ƒα«ñα»ì α«ñα»üα«úα»ìα«ƒα»üα«òα«│α«╛α«⌐ α«ëα«Öα»ìα«òα«│α»ì α«ëα«»α«┐α«░α«úα»üα«òα»ìα«òα«│α«┐α«▓α»ì α«ñα»èα«ƒα«Öα»ìα«òα»üα«òα«┐α«▒α«ñα»ü. α«╡α«┤α«òα»ìα«òα««α«╛α«ò, α«ëα«Öα»ìα«òα«│α»ì α«ëα«ƒα«▓α»ì α«ëα«Öα»ìα«òα«│α»üα«òα»ìα«òα»üα«ñα»ì α«ñα»çα«╡α»êα«¬
+[transformers] Both `max_new_tokens` (=300) and `max_length`(=200) seem to have been set. `max_new_tokens` will take 
+precedence. Please refer to the documentation for more information. 
+(https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=300) and `max_length`(=200) seem to have been set. `max_new_tokens` will take 
+precedence. Please refer to the documentation for more information. 
+(https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+
+α░òα▒ìα░»α░╛α░¿α▒ìα░╕α░░α▒ì α░àα░éα░ƒα▒ç α░Åα░«α░┐α░ƒα░┐?
+  language : Telugu (100%)
+  English  : What is cancer?
+  matched  : What is (are) Cancer?
+  answer   : Cancer begins in your cells, which are the building blocks of your body. Normally, your body forms new cells as you need
+  back     : α░╕α░╛α░ºα░╛α░░α░úα░éα░ùα░╛, α░«α▒Ç α░╢α░░α▒Çα░░α░é α░«α▒Çα░òα▒ü α░àα░╡α░╕α░░α░«α▒êα░¿α░¬α▒ìα░¬α▒üα░íα▒ü α░òα▒èα░ñα▒ìα░ñ α░òα░úα░╛α░▓α░¿α▒ü α░Åα░░α▒ìα░¬α░░α▒üα░╕α▒ìα░ñα▒üα░éα░ªα░┐, α░Üα░¿α░┐α░¬α▒ïα░»α▒ç α░¬α░╛α░ñ α░òα░úα░╛α░▓α░¿α▒ü α░¡α░░α▒ìα░ñα▒Ç α░Üα▒çα░╕α▒ìα░ñα▒üα░éα░ªα░┐.
+[transformers] Both `max_new_tokens` (=300) and `max_length`(=200) seem to have been set. `max_new_tokens` will take 
+precedence. Please refer to the documentation for more information. 
+(https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=300) and `max_length`(=200) seem to have been set. `max_new_tokens` will take 
+precedence. Please refer to the documentation for more information. 
+(https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+
+αñ«αÑüαñ¥αÑç αñ╕αÑÇαñ¿αÑç αñ«αÑçαñé αñªαñ░αÑìαñª αñ╣αÑê
+  language : Hindi (100%)
+  English  : I have chest pain.
+  matched  : What is (are) Chest Pain?
+  answer   : Having a pain in your chest can be scary. It does not always mean that you are having a heart attack.
+  back     : αñåαñ¬αñòαÑç αñ¢αñ╛αññαÑÇ αñ«αÑçαñé αñªαñ░αÑìαñª αñ╣αÑïαñ¿αÑç αñ╕αÑç αñíαñ░ αñ▓αñù αñ╕αñòαññαñ╛ αñ╣αÑêαÑñ αñçαñ╕αñòαñ╛ αñ«αññαñ▓αñ¼ αñ»αñ╣ αñ¿αñ╣αÑÇαñé αñ╣αÑê αñòαñ┐ αñåαñ¬αñòαÑï αñªαñ┐αñ▓ αñòαñ╛ αñªαÑîαñ░αñ╛ αñ¬αñíαñ╝ αñ░αñ╣αñ╛ αñ╣αÑêαÑñ
+[transformers] Both `max_new_tokens` (=300) and `max_length`(=200) seem to have been set. `max_new_tokens` will take 
+precedence. Please refer to the documentation for more information. 
+(https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+
+α▓¿α▓¿α▓ùα│å α▓£α│ìα▓╡α▓░ α▓çα▓ªα│å, α▓Åα▓¿α│ü α▓«α▓╛α▓íα▓¼α│çα▓òα│ü?
+  language : Kannada (100%)
+  English  : I have a fever, what should I do?
+  matched  : -
+  answer   : (refused: not in training data)
+  back     : 
+
+Is neurofibromatosis type 1 inherited?
+  language : English (100%)
+  English  : Is neurofibromatosis type 1 inherited?
+  matched  : Is Neurofibromatosis type 1 inherited?
+  answer   : Neurofibromatosis type 1 (nf1) is inherited in an autosomal dominant manner. This means that a person only needs a chang
+  back     : Neurofibromatosis type 1 (nf1) is inherited in an autosomal dominant manner. This means that a person only needs a chang

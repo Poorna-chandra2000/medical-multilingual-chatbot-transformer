@@ -1,0 +1,34 @@
+[project]
+name = "medical-transformer-chatbot"
+version = "1.0.0"
+description = "Encoder-Decoder Transformer built from scratch in PyTorch, trained on medical Q&A (MedQuAD)"
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.4",
+    "numpy",
+    # Multilingual web demo (app.py) only:
+    "transformers>=4.46",
+    "sentencepiece",
+    "protobuf",
+    "gradio>=5",
+]
+
+# ---------------------------------------------------------------------
+# GPU SETUP
+# By default, `uv` installs the CPU-only PyTorch from PyPI on Windows.
+# These lines tell uv to download PyTorch from NVIDIA's CUDA index
+# instead, so training runs on your GPU (RTX 3050).
+#
+#   cu132 = CUDA 13.2 -> PyTorch 2.15, needs a driver showing CUDA 13.2+
+#           in `nvidia-smi` (this PC: driver 610.91, CUDA 13.3 -> OK)
+#   cu126 = CUDA 12.6 -> use this instead on older drivers
+#
+# After editing: uv sync --reinstall-package torch
+# ---------------------------------------------------------------------
+[tool.uv.sources]
+torch = [{ index = "pytorch-cuda" }]
+
+[[tool.uv.index]]
+name = "pytorch-cuda"
+url = "https://download.pytorch.org/whl/cu132"
+explicit = true

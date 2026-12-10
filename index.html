@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build a Transformer Chatbot — Visual Code Guide</title>
+<style>
+:root{
+  --bg:#0d1117;--bg2:#10151c;--panel:#161b22;--panel2:#1e2530;--line:#30363d;
+  --txt:#e6edf3;--dim:#8b949e;--faint:#5c6672;
+  --blue:#58a6ff;--purple:#bc8cff;--green:#3fb950;--orange:#f0883e;--pink:#ff7b72;--yellow:#e3b341;--teal:#39c5cf;
+  --mono:ui-monospace,"Cascadia Code","JetBrains Mono",Consolas,"DejaVu Sans Mono",monospace;
+  --sans:Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.6 var(--sans)}
+a{color:var(--blue);text-decoration:none}
+code,.mono{font-family:var(--mono)}
+code{background:var(--panel2);padding:1px 6px;border-radius:5px;font-size:.88em}
+
+/* ---------- layout ---------- */
+.side{position:fixed;inset:0 auto 0 0;width:270px;background:var(--bg2);border-right:1px solid var(--line);overflow-y:auto;padding:22px 16px 30px}
+.main{margin-left:270px;padding:0 48px 120px;max-width:1280px}
+.brand{font-weight:800;font-size:17px;line-height:1.3;margin:0 8px 4px}
+.brand small{display:block;color:var(--dim);font-weight:500;font-size:12.5px;margin-top:4px}
+.prog{margin:16px 8px 6px;height:6px;background:var(--panel2);border-radius:9px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .3s}
+.progtxt{margin:0 8px 14px;font-size:12px;color:var(--dim)}
+.navgroup{margin:18px 8px 6px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);font-weight:700}
+.nav a{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;color:var(--dim);font-size:14px}
+.nav a:hover{background:var(--panel);color:var(--txt)}
+.nav a.on{background:var(--panel2);color:var(--txt)}
+.nav .n{flex:none;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font:700 11.5px var(--mono);background:var(--panel2);color:var(--dim);border:1px solid var(--line)}
+.nav a.on .n{border-color:var(--blue);color:var(--blue)}
+.nav a.done .n{background:rgba(63,185,80,.18);border-color:var(--green);color:var(--green)}
+.nav .f{font-family:var(--mono);font-size:12.5px}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 30px;border-bottom:1px solid var(--line)}
+.eyebrow{color:var(--blue);font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+h1{font-size:46px;line-height:1.1;margin:10px 0 14px;letter-spacing:-.02em}
+.lead{color:var(--dim);font-size:18.5px;max-width:860px}
+.how{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:28px 0 8px}
+.how div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.how b{display:block;margin-bottom:4px}
+.how span{color:var(--dim);font-size:14px}
+.pipe{margin-top:28px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.pipe svg{width:100%;height:auto;display:block}
+.pipe a rect{transition:stroke-width .15s}
+.pipe a:hover rect{stroke-width:3.5}
+.pipe .cap{color:var(--dim);font-size:13.5px;margin:6px 4px 0}
+
+/* ---------- sections ---------- */
+section{padding:58px 0 10px;border-bottom:1px solid var(--line)}
+.shead{display:flex;align-items:flex-start;gap:18px}
+.badge{flex:none;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font:800 22px var(--mono);background:var(--panel2);border:2px solid var(--line)}
+.kicker{font-family:var(--mono);font-size:14px;color:var(--dim)}
+h2{font-size:32px;margin:2px 0 6px;letter-spacing:-.01em}
+.sub{color:var(--dim);font-size:17px;max-width:900px;margin:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-top:22px}
+.card h3{margin:0 0 10px;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--yellow)}
+.card p{margin:.4em 0}
+.why{border-left:4px solid var(--blue)}
+.shapes{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.shape{font:13.5px var(--mono);background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:6px 11px}
+.shape b{color:var(--teal);font-weight:600}
+.arrow{color:var(--faint)}
+.done-btn{margin-top:22px;background:transparent;border:1.5px solid var(--line);color:var(--dim);padding:9px 16px;border-radius:10px;font:600 14px var(--sans);cursor:pointer}
+.done-btn:hover{border-color:var(--green);color:var(--green)}
+.done-btn.on{background:rgba(63,185,80,.14);border-color:var(--green);color:var(--green)}
+
+/* ---------- code viewer ---------- */
+.codewrap{display:grid;grid-template-columns:330px 1fr;gap:18px;margin-top:22px}
+.notes{display:flex;flex-direction:column;gap:8px}
+.notes .ttl{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--yellow);font-weight:700;margin:2px 0 4px}
+.note{display:flex;gap:11px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 13px;color:var(--txt);font:14.5px/1.45 var(--sans);cursor:pointer}
+.note:hover{border-color:#4b5563}
+.note.on{border-color:var(--blue);background:#14233a}
+.note .k{flex:none;width:23px;height:23px;border-radius:7px;background:var(--panel2);display:grid;place-items:center;font:700 12px var(--mono);color:var(--blue)}
+.note small{display:block;color:var(--faint);font:12px var(--mono);margin-top:3px}
+.code{background:#0a0e13;border:1px solid var(--line);border-radius:14px;overflow:hidden;min-width:0}
+.code .bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--panel2);border-bottom:1px solid var(--line)}
+.code .bar i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.code .bar .p{margin-left:10px;font:600 13.5px var(--mono)}
+.code .bar button{margin-left:auto;background:var(--panel);border:1px solid var(--line);color:var(--dim);border-radius:7px;padding:3px 10px;font:12.5px var(--sans);cursor:pointer}
+.code .bar button:hover{color:var(--txt)}
+.code pre{position:relative;margin:0;max-height:560px;overflow:auto;padding:10px 0;font:13.6px/1.62 var(--mono)}
+.ln{display:block;padding:0 18px 0 0;white-space:pre;opacity:.42;transition:opacity .2s,background .2s}
+.code.none .ln{opacity:1}
+.ln.hl{opacity:1;background:#15263d;box-shadow:inset 4px 0 0 var(--blue)}
+.ln .no{display:inline-block;width:46px;text-align:right;padding-right:16px;color:var(--faint);user-select:none}
+.t-k{color:#ff7b72}.t-s{color:#a5d6ff}.t-c{color:#7d8590;font-style:italic}.t-n{color:#79c0ff}.t-f{color:#d2a8ff}.t-b{color:#79c0ff}.t-d{color:#d2a8ff}.t-const{color:#ffa657}
+
+/* ---------- visuals ---------- */
+.vis{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
+.vis h4{margin:0 0 4px;font-size:18px}
+.vis .hint{color:var(--dim);font-size:14px;margin:0 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:600 15px var(--mono);border-radius:10px;padding:8px 12px;background:var(--panel2);border:1px solid var(--line);text-align:center;min-width:52px}
+.chip small{display:block;font-weight:500;font-size:12px;color:var(--dim);margin-top:2px}
+.chip.sp{background:rgba(227,179,65,.12);border-color:rgba(227,179,65,.45);color:var(--yellow)}
+.chip.unk{background:rgba(255,123,114,.13);border-color:rgba(255,123,114,.5);color:var(--pink)}
+.chip.id{color:var(--blue)}
+.chip.pad{color:var(--faint);background:#1a1f26;border-style:dashed}
+input[type=text]{width:100%;background:var(--bg2);border:1.5px solid var(--line);border-radius:12px;padding:13px 15px;color:var(--txt);font:17px var(--sans);outline:none}
+input[type=text]:focus{border-color:var(--blue)}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.lbl{font:700 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:16px 0 8px}
+.btn{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:8px 15px;font:600 14px var(--sans);cursor:pointer}
+.btn:hover{border-color:var(--blue)}
+.btn.on{border-color:var(--blue);background:#14233a;color:var(--blue)}
+.btn:disabled{opacity:.4;cursor:default}
+.heat{display:inline-grid;gap:3px;font:12.5px var(--mono)}
+.heat .hd{color:var(--dim);display:flex;align-items:flex-end;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);height:86px;padding:4px 0}
+.heat .rh{color:var(--dim);display:flex;align-items:center;justify-content:flex-end;padding-right:8px;white-space:nowrap}
+.heat .cell{width:46px;height:34px;border-radius:5px;display:grid;place-items:center;color:transparent;font-size:11px;cursor:default}
+.heat .cell:hover{color:#fff;outline:2px solid #fff}
+.mgrid{display:inline-grid;gap:5px;font:12.5px var(--mono)}
+.mgrid .c{width:54px;height:44px;border-radius:8px;display:grid;place-items:center;font-size:18px;font-weight:700}
+.c.ok{background:rgba(63,185,80,.2);border:1.5px solid var(--green);color:var(--green)}
+.c.fut{background:rgba(255,123,114,.08);border:1.5px solid rgba(255,123,114,.35);color:rgba(255,123,114,.7)}
+.c.pd{background:#1a1f26;border:1.5px dashed var(--line);color:var(--faint)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13.5px;color:var(--dim);margin-top:12px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.flow{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.blk{background:var(--panel2);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;text-align:center;font-size:14px;min-width:120px}
+.blk b{display:block;font-size:15.5px}
+.blk small{color:var(--dim);font-family:var(--mono);font-size:12px}
+.flow .ar{align-self:center;color:var(--faint);font-size:22px}
+.stack{border:2px solid var(--c);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:280px;background:rgba(255,255,255,.015)}
+.stack .t{text-align:center;font-weight:800;color:var(--c)}
+.stack .sl{background:var(--panel2);border-radius:10px;padding:10px 12px;font-size:14px;display:flex;justify-content:space-between;gap:10px}
+.stack .sl i{font-style:normal;color:var(--dim);font-family:var(--mono);font-size:12px}
+.stack .an{font-size:12px;text-align:center;color:var(--faint);font-family:var(--mono);margin:-3px 0}
+.bars{display:flex;flex-direction:column;gap:7px;min-width:300px}
+.bar1{display:grid;grid-template-columns:120px 1fr 64px;align-items:center;gap:10px;font:14px var(--mono)}
+.bar1 .tr{height:22px;background:var(--panel2);border-radius:6px;overflow:hidden}
+.bar1 .tr i{display:block;height:100%;background:var(--green);border-radius:6px;transition:width .35s}
+.bar1.top .w{color:var(--green);font-weight:700}
+.term{background:#07090c;border:1px solid var(--line);border-radius:14px;padding:16px 20px;font:14px/1.7 var(--mono);overflow:auto;white-space:pre}
+.term .p{color:var(--pink)} .term .c{color:var(--txt);font-weight:700} .term .o{color:var(--dim)} .term .g{color:var(--green)} .term .b{color:var(--blue)}
+.settings{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.set{background:var(--panel2);border-radius:12px;padding:12px 14px}
+.set .v{font:700 22px var(--mono);color:var(--blue)}
+.set .k{font:12.5px var(--mono);color:var(--dim)}
+.set .m{font-size:13.5px;margin-top:4px}
+.formula{font:17px var(--mono);background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px 18px;display:inline-block;color:var(--teal)}
+.tf{display:grid;grid-template-columns:190px repeat(7,minmax(70px,1fr));gap:8px;align-items:center}
+.tf .h{font-weight:700;font-size:14.5px}
+.tf .h small{display:block;font:12px var(--mono);color:var(--dim);font-weight:400}
+.footer{color:var(--faint);font-size:13.5px;padding:40px 0}
+@media (max-width:1100px){.side{display:none}.main{margin-left:0;padding:0 20px 80px}.codewrap,.grid2{grid-template-columns:1fr}.how,.settings{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<nav class="side">
+  <div class="brand">Transformer Chatbot<small>Visual code guide · PyTorch from scratch</small></div>
+  <div class="prog"><i id="progbar"></i></div>
+  <div class="progtxt" id="progtxt">0 of 13 steps understood</div>
+  <div class="nav" id="nav"></div>
+</nav>
+
+<main class="main">
+  <header class="hero" id="top">
+    <div class="eyebrow">University information chatbot</div>
+    <h1>Build an Encoder–Decoder Transformer,<br>one file at a time</h1>
+    <p class="lead">Every file in your project, in the order you should read it. Each step shows what the code does, a picture of it, the tensor shapes going in and out, and the real code with its key lines explained. The demos use the actual vocabulary, attention weights and training log from your trained model.</p>
+    <div class="how">
+      <div><b>1 · Read the idea</b><span>Plain-English "what and why" for the step.</span></div>
+      <div><b>2 · Play with the visual</b><span>Type, slide and click. The demos use real data.</span></div>
+      <div><b>3 · Click the key lines</b><span>Each note highlights the matching code.</span></div>
+      <div><b>4 · Mark it understood</b><span>Your progress is tracked in the sidebar.</span></div>
+    </div>
+    <div class="pipe">
+      <svg viewBox="0 0 1120 400" id="pipesvg"></svg>
+      <div class="cap">Click any box to jump to the code that builds it.</div>
+    </div>
+  </header>
+  <div id="sections"></div>
+  <div class="footer">Generated from the project's own files: the code shown here is the code in your folder. Attention maps, next-word probabilities and the loss curve come from a model trained on the 24-pair sample <code>data/qa.json</code>. Retrain on your own data and the numbers will change.</div>
+</main>
+
+<script>
+const P = {"code": {"config": {"path": "config.py", "src": "# =====================================================================\n# config.py  -  ALL SETTINGS IN ONE PLACE\n# =====================================================================\n# Every other file imports its settings from here.\n# Want a bigger model or more epochs? Change it here ONLY.\n# (In the original version these numbers were typed in several files,\n#  so changing one and forgetting another would break chat.py.)\n# =====================================================================\n\nimport torch\n\n# ---------- File paths ----------\nDATA_PATH = \"data/qa.json\"                     # your Q&A pairs\nTOKENIZER_PATH = \"saved_model/tokenizer.json\"  # saved vocabulary\nMODEL_PATH = \"saved_model/model.pth\"           # saved model weights\n\n# ---------- Special token IDs ----------\n# These 4 tokens always get the same IDs.\nPAD_ID = 0   # <PAD> : filler so all sentences in a batch have equal length\nUNK_ID = 1   # <UNK> : a word the model has never seen\nBOS_ID = 2   # <BOS> : \"Beginning Of Sentence\"\nEOS_ID = 3   # <EOS> : \"End Of Sentence\"  (tells the bot to stop talking)\n\n# ---------- Model size ----------\nEMBEDDING_DIM = 128      # length of the vector that represents each word\nNUM_HEADS = 4            # attention heads (EMBEDDING_DIM must divide by this)\nNUM_ENCODER_LAYERS = 3   # how many encoder blocks are stacked\nNUM_DECODER_LAYERS = 3   # how many decoder blocks are stacked\nDROPOUT = 0.1            # randomly switch off 10% of neurons while training\nMAX_LENGTH = 128         # longest question/answer allowed (in tokens)\n\n# ---------- Training ----------\nBATCH_SIZE = 16          # Q&A pairs processed together in one step\nEPOCHS = 100             # full passes over the training data\nLEARNING_RATE = 0.0003   # how big each weight update is\nVALIDATION_SPLIT = 0.1   # 10% of the data is held back to test the model\n\n# ---------- Chat ----------\nMAX_ANSWER_TOKENS = 100  # stop generating after this many words\n\n# ---------- Device ----------\n# Use the GPU (your RTX 3050) if available, otherwise the CPU.\nDEVICE = torch.device(\"cuda\" if torch.cuda.is_available() else \"cpu\")\n", "ann": [{"r": [13, 15], "note": "File paths: where the Q&A data comes from, and where the trained vocabulary and weights are saved."}, {"r": [19, 22], "note": "Four special tokens with fixed IDs. <EOS> is how the bot knows when to stop talking."}, {"r": [25, 30], "note": "Model size: 128 numbers per word, 4 attention heads, 3 encoder + 3 decoder layers."}, {"r": [33, 36], "note": "Training settings: batch size, epochs, learning rate, 10% held back for validation."}, {"r": [43, 43], "note": "Use your GPU automatically if PyTorch can see one."}]}, "tokenizer": {"path": "tokenizer.py", "src": "# =====================================================================\n# tokenizer.py  -  TURNS TEXT INTO NUMBERS (AND BACK)\n# =====================================================================\n# A neural network only understands numbers, so:\n#\n#   \"What is the fee?\"  --encode-->  [12, 7, 34, 56, 9]\n#   [12, 7, 34, 56, 9]  --decode-->  \"what is the fee?\"\n#\n# This is a simple WORD-LEVEL tokenizer: every word (and every\n# punctuation mark) gets its own ID number.\n# =====================================================================\n\nimport re\nimport json\n\nfrom config import PAD_ID, UNK_ID, BOS_ID, EOS_ID\n\n\nclass Tokenizer:\n\n    def __init__(self):\n        # The vocabulary starts with only the 4 special tokens.\n        # word_to_id : \"fee\" -> 56     (used for encoding)\n        # id_to_word : 56 -> \"fee\"     (used for decoding)\n        self.word_to_id = {\"<PAD>\": PAD_ID, \"<UNK>\": UNK_ID,\n                           \"<BOS>\": BOS_ID, \"<EOS>\": EOS_ID}\n        self.id_to_word = {i: w for w, i in self.word_to_id.items()}\n\n    # -----------------------------------------------------------------\n    # Split a sentence into words.\n    # \"What's the fee?\" -> [\"what\", \"'\", \"s\", \"the\", \"fee\", \"?\"]\n    #   \\w+       = a run of letters/digits  (a word)\n    #   [^\\w\\s]   = a single symbol that is not a letter or a space\n    # -----------------------------------------------------------------\n    def tokenize(self, text):\n        return re.findall(r\"\\w+|[^\\w\\s]\", text.lower())\n\n    # -----------------------------------------------------------------\n    # Build the vocabulary: give every NEW word the next free ID.\n    # -----------------------------------------------------------------\n    def build_vocab(self, texts):\n        for text in texts:\n            for word in self.tokenize(text):\n                if word not in self.word_to_id:\n                    new_id = len(self.word_to_id)\n                    self.word_to_id[word] = new_id\n                    self.id_to_word[new_id] = word\n\n    # -----------------------------------------------------------------\n    # Text -> list of IDs. Unknown words become <UNK> (ID 1).\n    # -----------------------------------------------------------------\n    def encode(self, text):\n        return [self.word_to_id.get(word, UNK_ID) for word in self.tokenize(text)]\n\n    # -----------------------------------------------------------------\n    # List of IDs -> text. Stops at <EOS>, skips <PAD> and <BOS>.\n    # -----------------------------------------------------------------\n    def decode(self, ids):\n        words = []\n        for token_id in ids:\n            token_id = int(token_id)\n            if token_id == EOS_ID:\n                break\n            if token_id in (PAD_ID, BOS_ID):\n                continue\n            words.append(self.id_to_word.get(token_id, \"<UNK>\"))\n\n        text = \" \".join(words)\n        # Remove the space before punctuation: \"fee ?\" -> \"fee?\"\n        text = re.sub(r\"\\s+([.,!?;:])\", r\"\\1\", text)\n        return text\n\n    # -----------------------------------------------------------------\n    # Save / load the vocabulary as a JSON file.\n    # chat.py MUST use the exact same vocabulary that training used.\n    # -----------------------------------------------------------------\n    def save(self, path):\n        with open(path, \"w\", encoding=\"utf-8\") as f:\n            json.dump(self.word_to_id, f, indent=2, ensure_ascii=False)\n\n    def load(self, path):\n        with open(path, \"r\", encoding=\"utf-8\") as f:\n            self.word_to_id = {w: int(i) for w, i in json.load(f).items()}\n        self.id_to_word = {i: w for w, i in self.word_to_id.items()}\n\n    @property\n    def vocab_size(self):\n        return len(self.word_to_id)\n", "ann": [{"r": [21, 27], "note": "Two dictionaries, one per direction. They start with only the 4 special tokens."}, {"r": [35, 36], "note": "A regular expression splits text into lowercase words and punctuation marks."}, {"r": [41, 47], "note": "Every word seen for the first time gets the next free number."}, {"r": [52, 53], "note": "Text \u2192 IDs. Unknown words become <UNK> (ID 1)."}, {"r": [58, 71], "note": "IDs \u2192 text. Stops at <EOS>, skips <PAD> and <BOS>, glues punctuation back on."}, {"r": [77, 79], "note": "The vocabulary is saved so chat.py uses exactly the same numbers as training."}]}, "dataset": {"path": "dataset.py", "src": "# =====================================================================\n# dataset.py  -  PREPARES Q&A PAIRS FOR TRAINING\n# =====================================================================\n# For each Q&A pair we create two lists of IDs:\n#\n#   source (goes to ENCODER):  <BOS> what is the fee ? <EOS>\n#   target (goes to DECODER):  <BOS> the fee is 50000 rupees . <EOS>\n#\n# PyTorch's DataLoader then groups them into batches.\n# =====================================================================\n\nimport json\nimport torch\n\nfrom torch.utils.data import Dataset\nfrom torch.nn.utils.rnn import pad_sequence\n\nfrom config import PAD_ID, BOS_ID, EOS_ID, MAX_LENGTH\n\n\ndef text_to_ids(tokenizer, text, max_length=MAX_LENGTH):\n    \"\"\"\n    Turn a sentence into  [BOS, word ids..., EOS]  and cut it to max_length.\n    Shared by dataset.py (training) and chat.py (chatting), so both\n    prepare text in exactly the same way.\n    \"\"\"\n    ids = [BOS_ID] + tokenizer.encode(text) + [EOS_ID]\n    ids = ids[:max_length]   # cut if too long ...\n    ids[-1] = EOS_ID         # ... but always keep EOS at the end\n    return ids\n\n\ndef load_qa_pairs(path):\n    \"\"\"Read the JSON file -> list of {\"question\": ..., \"answer\": ...}.\"\"\"\n    with open(path, \"r\", encoding=\"utf-8\") as f:\n        return json.load(f)\n\n\nclass UniversityDataset(Dataset):\n    \"\"\"\n    A PyTorch Dataset only needs two methods:\n      __len__     -> how many examples there are\n      __getitem__ -> return example number `index`\n    \"\"\"\n\n    def __init__(self, qa_pairs, tokenizer):\n        self.qa_pairs = qa_pairs\n        self.tokenizer = tokenizer\n\n    def __len__(self):\n        return len(self.qa_pairs)\n\n    def __getitem__(self, index):\n        pair = self.qa_pairs[index]\n        source = text_to_ids(self.tokenizer, pair[\"question\"])\n        target = text_to_ids(self.tokenizer, pair[\"answer\"])\n        return torch.tensor(source), torch.tensor(target)\n\n\ndef collate_fn(batch):\n    \"\"\"\n    Questions in one batch have different lengths, but a tensor must be\n    a rectangle. pad_sequence fills the short ones with PAD (0):\n\n        [2, 12, 7, 3]          ->  [2, 12, 7, 3, 0, 0]\n        [2, 18, 7, 45, 56, 3]  ->  [2, 18, 7, 45, 56, 3]\n\n    The model is later told to IGNORE these 0s (padding masks).\n    \"\"\"\n    sources, targets = zip(*batch)\n    sources = pad_sequence(sources, batch_first=True, padding_value=PAD_ID)\n    targets = pad_sequence(targets, batch_first=True, padding_value=PAD_ID)\n    return sources, targets\n", "ann": [{"r": [21, 30], "note": "Wrap a sentence in <BOS> \u2026 <EOS> and cut it to MAX_LENGTH. Used by training AND chat."}, {"r": [39, 57], "note": "A PyTorch Dataset needs only __len__ and __getitem__."}, {"r": [60, 73], "note": "pad_sequence fills short sentences with 0 so a batch is a rectangle."}]}, "embeddings": {"path": "transformer/embeddings.py", "src": "# =====================================================================\n# STEP 1 \u00b7 embeddings.py  -  WORD IDs -> VECTORS (WITH WORD ORDER)\n# =====================================================================\n# Input : token IDs              shape (B, L)        e.g. [[2, 41, 9, 56, 3]]\n# Output: one vector per token   shape (B, L, D)     D = 128 numbers each\n#\n# Two things are added together:\n#   1. Token embedding      - what the word MEANS   (learned)\n#   2. Positional encoding  - WHERE the word is     (fixed sine/cosine waves)\n#\n# Shape names used in all transformer/ files:\n#   B = batch size, L = sequence length, D = embedding_dim,\n#   H = number of heads, d = D // H (numbers per head)\n# =====================================================================\n\nimport math\nimport torch\nimport torch.nn as nn\n\nfrom config import PAD_ID\n\n\nclass PositionalEncoding(nn.Module):\n    \"\"\"\n    Attention by itself has no idea of word order:\n    \"what the fee\" and \"fee the what\" would look identical.\n\n    So every position gets a unique \"fingerprint\" made of sine and cosine\n    waves of different speeds (formula from the paper):\n\n        PE(pos, 2i)   = sin(pos / 10000^(2i/D))     even columns\n        PE(pos, 2i+1) = cos(pos / 10000^(2i/D))     odd columns\n\n    These numbers are FIXED - nothing here is trained.\n    \"\"\"\n\n    def __init__(self, embedding_dim, max_length):\n        super().__init__()\n\n        position = torch.arange(max_length).unsqueeze(1)          # (max_length, 1)\n        speed = torch.exp(torch.arange(0, embedding_dim, 2)\n                          * (-math.log(10000.0) / embedding_dim))  # (D/2,)\n\n        pe = torch.zeros(max_length, embedding_dim)\n        pe[:, 0::2] = torch.sin(position * speed)\n        pe[:, 1::2] = torch.cos(position * speed)\n\n        # register_buffer: saved with the model and moved to the GPU with it,\n        # but NOT a trainable weight.\n        self.register_buffer(\"pe\", pe)\n\n    def forward(self, x):\n        # x: (B, L, D) -> add the patterns for positions 0 .. L-1\n        return x + self.pe[: x.shape[1]]\n\n\nclass TransformerEmbedding(nn.Module):\n    \"\"\"\n    token IDs (B, L)  ->  token vectors * sqrt(D)  +  position patterns  ->  (B, L, D)\n    \"\"\"\n\n    def __init__(self, vocab_size, embedding_dim, max_length, dropout):\n        super().__init__()\n        self.embedding_dim = embedding_dim\n\n        # A lookup table: row i is the vector for word i. Starts random,\n        # learned during training. The <PAD> row is kept at zero.\n        self.token_embedding = nn.Embedding(vocab_size, embedding_dim,\n                                            padding_idx=PAD_ID)\n        self.positional_encoding = PositionalEncoding(embedding_dim, max_length)\n        self.dropout = nn.Dropout(dropout)\n\n    def forward(self, ids):\n        # The paper multiplies by sqrt(D) so word meaning isn't drowned out\n        # by the position pattern (both end up a similar size).\n        x = self.token_embedding(ids) * math.sqrt(self.embedding_dim)\n        x = self.positional_encoding(x)\n        return self.dropout(x)\n", "ann": [{"r": [40, 50], "note": "Build the sine/cosine table once. register_buffer = saved with the model, never trained."}, {"r": [52, 54], "note": "Add the pattern for positions 0 \u2026 L-1 to the word vectors."}, {"r": [68, 69], "note": "A learned lookup table: row i is the vector for word i."}, {"r": [76, 78], "note": "Look up, scale by \u221aD, add positions, apply dropout."}]}, "attention": {"path": "transformer/attention.py", "src": "# =====================================================================\n# STEP 2 \u00b7 attention.py  -  LET EVERY WORD LOOK AT OTHER WORDS\n# =====================================================================\n# The most important idea in the Transformer.\n#\n# Each word creates three vectors:\n#   Query (Q): \"what am I looking for?\"\n#   Key   (K): \"what do I contain?\"\n#   Value (V): \"what information do I pass on?\"\n#\n#   scores  = Q \u00b7 K\u1d40 / \u221ad      how well each query matches each key\n#   weights = softmax(scores)  turn scores into percentages (each row sums to 1)\n#   output  = weights \u00b7 V      a weighted mix of the values\n#\n# Input : query_input (B, Lq, D), key_value_input (B, Lk, D), mask\n# Output: (B, Lq, D)  - same shape as the query input\n# =====================================================================\n\nimport math\nimport torch\nimport torch.nn as nn\n\n\ndef scaled_dot_product_attention(Q, K, V, mask=None, dropout=None):\n    \"\"\"\n    The core formula, on its own so it's easy to study.\n\n    Q: (B, H, Lq, d)   K: (B, H, Lk, d)   V: (B, H, Lk, d)\n    mask: True = \"not allowed to look here\"  (broadcast to (B, H, Lq, Lk))\n    Returns output (B, H, Lq, d) and weights (B, H, Lq, Lk)\n    \"\"\"\n    d = Q.shape[-1]\n\n    # 1. Compare every query with every key -> (B, H, Lq, Lk)\n    #    Dividing by sqrt(d) keeps the numbers from getting too big,\n    #    which would make softmax too \"spiky\".\n    scores = Q @ K.transpose(-2, -1) / math.sqrt(d)\n\n    # 2. Blocked positions get a huge negative score -> ~0 after softmax\n    if mask is not None:\n        scores = scores.masked_fill(mask, -1e9)\n\n    # 3. Scores -> percentages (each row adds up to 1)\n    weights = torch.softmax(scores, dim=-1)\n    if dropout is not None:\n        weights = dropout(weights)\n\n    # 4. Weighted mix of the values\n    return weights @ V, weights\n\n\nclass MultiHeadAttention(nn.Module):\n    \"\"\"\n    Instead of ONE attention with 128 numbers, run H=4 smaller attentions\n    with 32 numbers each, in parallel. Each head can learn to focus on\n    something different. Then glue the heads back together.\n\n    The SAME class is used for all three attentions:\n      encoder self-attention : query = key/value = question\n      decoder self-attention : query = key/value = answer   (+ causal mask)\n      cross-attention        : query = answer, key/value = encoder output\n    \"\"\"\n\n    def __init__(self, embedding_dim, num_heads, dropout):\n        super().__init__()\n        assert embedding_dim % num_heads == 0, \"embedding_dim must divide by num_heads\"\n\n        self.num_heads = num_heads\n        self.head_dim = embedding_dim // num_heads           # d = 128 / 4 = 32\n\n        # Three Linear layers make Q, K and V from the input vectors\n        self.query = nn.Linear(embedding_dim, embedding_dim)\n        self.key = nn.Linear(embedding_dim, embedding_dim)\n        self.value = nn.Linear(embedding_dim, embedding_dim)\n        # One Linear layer mixes the heads' results back together\n        self.out = nn.Linear(embedding_dim, embedding_dim)\n        self.dropout = nn.Dropout(dropout)\n\n        # The last attention weights, kept so you can look at them\n        # (test_model.py prints them). Not used for training.\n        self.attention_weights = None\n\n    def split_heads(self, x):\n        # (B, L, D) -> (B, L, H, d) -> (B, H, L, d)\n        B, L, D = x.shape\n        return x.view(B, L, self.num_heads, self.head_dim).transpose(1, 2)\n\n    def join_heads(self, x):\n        # (B, H, L, d) -> (B, L, H, d) -> (B, L, D)\n        B, H, L, d = x.shape\n        return x.transpose(1, 2).contiguous().view(B, L, H * d)\n\n    def forward(self, query_input, key_value_input, mask=None):\n        Q = self.split_heads(self.query(query_input))        # (B, H, Lq, d)\n        K = self.split_heads(self.key(key_value_input))      # (B, H, Lk, d)\n        V = self.split_heads(self.value(key_value_input))    # (B, H, Lk, d)\n\n        output, weights = scaled_dot_product_attention(Q, K, V, mask, self.dropout)\n        self.attention_weights = weights.detach()\n\n        return self.out(self.join_heads(output))              # (B, Lq, D)\n", "ann": [{"r": [37, 37], "note": "Compare every query with every key. Divide by \u221ad so softmax doesn't get too spiky."}, {"r": [40, 41], "note": "Blocked positions get \u22121,000,000,000 \u2192 weight \u2248 0 after softmax."}, {"r": [44, 49], "note": "softmax \u2192 percentages, then a weighted mix of the values."}, {"r": [72, 76], "note": "Three Linear layers make Q, K, V. A fourth mixes the heads' results."}, {"r": [83, 86], "note": "(B, L, 128) \u2192 (B, 4 heads, L, 32): four smaller attentions in parallel."}, {"r": [93, 101], "note": "Project \u2192 split heads \u2192 attention \u2192 join heads \u2192 output Linear."}]}, "feedforward": {"path": "transformer/feed_forward.py", "src": "# =====================================================================\n# STEP 3 \u00b7 feed_forward.py  -  PROCESS EACH WORD ON ITS OWN\n# =====================================================================\n# Attention MIXES information between words.\n# The feed-forward network then THINKS about each word separately:\n#\n#     128 numbers -> Linear -> 512 -> ReLU -> Linear -> 128 numbers\n#\n# Input : (B, L, D)      Output: (B, L, D)\n# =====================================================================\n\nimport torch.nn as nn\n\n\nclass FeedForward(nn.Module):\n\n    def __init__(self, embedding_dim, dropout):\n        super().__init__()\n        hidden = embedding_dim * 4          # the paper uses 4x: 128 -> 512\n\n        self.net = nn.Sequential(\n            nn.Linear(embedding_dim, hidden),   # expand\n            nn.ReLU(),                          # keep positives, zero negatives\n            nn.Dropout(dropout),\n            nn.Linear(hidden, embedding_dim),   # shrink back\n        )\n\n    def forward(self, x):\n        return self.net(x)\n", "ann": [{"r": [21, 25], "note": "Expand 128 \u2192 512, ReLU, shrink back to 128. Applied to each word separately."}]}, "masks": {"path": "transformer/masks.py", "src": "# =====================================================================\n# STEP 4 \u00b7 masks.py  -  WHAT ATTENTION IS NOT ALLOWED TO SEE\n# =====================================================================\n# Convention: True = BLOCKED.\n#\n# 1. Source mask : don't look at <PAD> tokens in the question\n# 2. Target mask : don't look at <PAD> tokens in the answer\n#                  AND don't look at FUTURE words (causal mask)\n#\n# The masks have extra size-1 dimensions so PyTorch can \"broadcast\"\n# them over every head and every query position automatically.\n# =====================================================================\n\nimport torch\n\nfrom config import PAD_ID\n\n\ndef make_source_mask(source):\n    \"\"\"\n    source: (B, Ls) token IDs\n    returns (B, 1, 1, Ls)  - True where the question has <PAD>\n\n    Example for [2, 20, 21, 3, 0, 0]:\n        [False, False, False, False, True, True]\n    \"\"\"\n    return (source == PAD_ID)[:, None, None, :]\n\n\ndef make_causal_mask(length, device=None):\n    \"\"\"\n    returns (L, L) - True ABOVE the diagonal (= the future)\n\n        word 1 sees: 1           [F T T T]\n        word 2 sees: 1 2         [F F T T]\n        word 3 sees: 1 2 3       [F F F T]\n        word 4 sees: 1 2 3 4     [F F F F]\n\n    Without this, during training the decoder would \"cheat\" by reading\n    the next word instead of predicting it.\n    \"\"\"\n    return torch.triu(torch.ones(length, length, dtype=torch.bool, device=device),\n                      diagonal=1)\n\n\ndef make_target_mask(target):\n    \"\"\"\n    target: (B, Lt) token IDs\n    returns (B, 1, Lt, Lt) - blocked if it's the future OR padding\n    \"\"\"\n    causal = make_causal_mask(target.shape[1], target.device)    # (Lt, Lt)\n    padding = (target == PAD_ID)[:, None, None, :]                # (B, 1, 1, Lt)\n    return causal[None, None, :, :] | padding                     # (B, 1, Lt, Lt)\n", "ann": [{"r": [19, 27], "note": "True wherever the question has <PAD>. Shape (B, 1, 1, Ls) broadcasts over heads and queries."}, {"r": [30, 43], "note": "torch.triu(..., diagonal=1): True above the diagonal = the future."}, {"r": [46, 53], "note": "Target mask = future OR padding."}]}, "encoder": {"path": "transformer/encoder.py", "src": "# =====================================================================\n# STEP 5 \u00b7 encoder.py  -  UNDERSTAND THE QUESTION\n# =====================================================================\n# One EncoderLayer = two sub-layers, each wrapped in \"Add & Norm\":\n#\n#     x = LayerNorm(x + Dropout(SelfAttention(x)))\n#     x = LayerNorm(x + Dropout(FeedForward(x)))\n#\n#   \"Add\"  = residual connection: keep the old x, add new info on top.\n#            Helps gradients flow through many stacked layers.\n#   \"Norm\" = LayerNorm keeps the numbers in a stable range.\n#\n# The Encoder stacks N of these layers (we use 3).\n#\n# Input : embedded question (B, Ls, D) + source mask\n# Output: \"memory\" (B, Ls, D) - a context-aware vector for every\n#         question word. The decoder reads this through cross-attention.\n# =====================================================================\n\nimport torch.nn as nn\n\nfrom .attention import MultiHeadAttention\nfrom .feed_forward import FeedForward\n\n\nclass EncoderLayer(nn.Module):\n\n    def __init__(self, embedding_dim, num_heads, dropout):\n        super().__init__()\n        self.self_attention = MultiHeadAttention(embedding_dim, num_heads, dropout)\n        self.feed_forward = FeedForward(embedding_dim, dropout)\n        self.norm1 = nn.LayerNorm(embedding_dim)\n        self.norm2 = nn.LayerNorm(embedding_dim)\n        self.dropout = nn.Dropout(dropout)\n\n    def forward(self, x, source_mask):\n        # (a) Self-attention: every question word looks at every other\n        #     question word (padding is blocked by source_mask).\n        x = self.norm1(x + self.dropout(self.self_attention(x, x, source_mask)))\n        # (b) Feed-forward: each word is processed on its own.\n        x = self.norm2(x + self.dropout(self.feed_forward(x)))\n        return x\n\n\nclass Encoder(nn.Module):\n\n    def __init__(self, num_layers, embedding_dim, num_heads, dropout):\n        super().__init__()\n        # nn.ModuleList = a Python list that PyTorch knows holds layers\n        # (so their weights are trained and saved).\n        self.layers = nn.ModuleList(\n            [EncoderLayer(embedding_dim, num_heads, dropout) for _ in range(num_layers)])\n\n    def forward(self, x, source_mask):\n        for layer in self.layers:      # output of one layer feeds the next\n            x = layer(x, source_mask)\n        return x\n", "ann": [{"r": [30, 34], "note": "One encoder layer = self-attention + feed-forward + two LayerNorms."}, {"r": [36, 41], "note": "Add & Norm: x = LayerNorm(x + Dropout(SubLayer(x))), twice."}, {"r": [45, 56], "note": "Stack 3 layers: the output of one feeds the next."}]}, "decoder": {"path": "transformer/decoder.py", "src": "# =====================================================================\n# STEP 6 \u00b7 decoder.py  -  WRITE THE ANSWER\n# =====================================================================\n# One DecoderLayer = THREE sub-layers, each wrapped in \"Add & Norm\":\n#\n#   (a) Masked self-attention : look at the answer words written so far\n#                               (causal mask = no peeking at the future)\n#   (b) Cross-attention       : look at the ENCODER's memory (the question)\n#                               query = answer, key/value = question\n#   (c) Feed-forward          : process each word on its own\n#\n# Cross-attention is the bridge between question and answer:\n# it's how \"fee\" in the question influences \"fee\" in the answer.\n#\n# Input : embedded answer-so-far (B, Lt, D), memory (B, Ls, D), masks\n# Output: (B, Lt, D)\n# =====================================================================\n\nimport torch.nn as nn\n\nfrom .attention import MultiHeadAttention\nfrom .feed_forward import FeedForward\n\n\nclass DecoderLayer(nn.Module):\n\n    def __init__(self, embedding_dim, num_heads, dropout):\n        super().__init__()\n        self.self_attention = MultiHeadAttention(embedding_dim, num_heads, dropout)\n        self.cross_attention = MultiHeadAttention(embedding_dim, num_heads, dropout)\n        self.feed_forward = FeedForward(embedding_dim, dropout)\n        self.norm1 = nn.LayerNorm(embedding_dim)\n        self.norm2 = nn.LayerNorm(embedding_dim)\n        self.norm3 = nn.LayerNorm(embedding_dim)\n        self.dropout = nn.Dropout(dropout)\n\n    def forward(self, x, memory, target_mask, source_mask):\n        # (a) Masked self-attention over the answer\n        x = self.norm1(x + self.dropout(self.self_attention(x, x, target_mask)))\n        # (b) Cross-attention: answer (query) looks at the question (memory)\n        x = self.norm2(x + self.dropout(self.cross_attention(x, memory, source_mask)))\n        # (c) Feed-forward\n        x = self.norm3(x + self.dropout(self.feed_forward(x)))\n        return x\n\n\nclass Decoder(nn.Module):\n\n    def __init__(self, num_layers, embedding_dim, num_heads, dropout):\n        super().__init__()\n        self.layers = nn.ModuleList(\n            [DecoderLayer(embedding_dim, num_heads, dropout) for _ in range(num_layers)])\n\n    def forward(self, x, memory, target_mask, source_mask):\n        for layer in self.layers:\n            x = layer(x, memory, target_mask, source_mask)\n        return x\n", "ann": [{"r": [29, 35], "note": "Two attentions now: self-attention AND cross-attention."}, {"r": [39, 39], "note": "(a) Masked self-attention over the answer written so far."}, {"r": [41, 41], "note": "(b) Cross-attention: query = answer, key/value = encoder memory (the question)."}, {"r": [43, 43], "note": "(c) Feed-forward."}]}, "model": {"path": "transformer/model.py", "src": "# =====================================================================\n# STEP 7 \u00b7 model.py  -  WIRE EVERYTHING TOGETHER\n# =====================================================================\n# This file builds nothing new. It just connects steps 1-6:\n#\n#   question ids \u2500\u25ba Embedding (1) \u2500\u25ba Encoder (5) \u2500\u2500\u2500\u2500\u2500\u25ba memory\n#                    + source mask (4)                     \u2502\n#                                                          \u25bc cross-attention\n#   answer ids \u2500\u2500\u2500\u25ba Embedding (1) \u2500\u25ba Decoder (6) \u25c4\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n#                    + target mask (4)     \u2502\n#                                          \u25bc\n#                                    Linear layer\n#                                          \u2502\n#                                          \u25bc\n#                       a score for every word in the vocabulary\n#\n# Steps 2 (attention) and 3 (feed-forward) live inside the encoder and\n# decoder layers.\n# =====================================================================\n\nimport torch.nn as nn\n\nfrom .embeddings import TransformerEmbedding\nfrom .masks import make_source_mask, make_target_mask\nfrom .encoder import Encoder\nfrom .decoder import Decoder\n\n\nclass UniversityTransformer(nn.Module):\n\n    def __init__(self, vocab_size, embedding_dim, num_heads,\n                 num_encoder_layers, num_decoder_layers,\n                 max_length, dropout=0.1):\n        super().__init__()\n\n        # Step 1: one embedding shared by questions and answers\n        # (they use the same vocabulary).\n        self.embedding = TransformerEmbedding(vocab_size, embedding_dim,\n                                              max_length, dropout)\n        # Step 5 and Step 6\n        self.encoder = Encoder(num_encoder_layers, embedding_dim, num_heads, dropout)\n        self.decoder = Decoder(num_decoder_layers, embedding_dim, num_heads, dropout)\n\n        # Final layer: 128 numbers -> one score per vocabulary word.\n        # The highest score is the predicted next word.\n        self.output_layer = nn.Linear(embedding_dim, vocab_size)\n\n    def encode(self, source):\n        \"\"\"question ids (B, Ls) -> memory (B, Ls, D), source_mask\"\"\"\n        source_mask = make_source_mask(source)\n        memory = self.encoder(self.embedding(source), source_mask)\n        return memory, source_mask\n\n    def decode(self, target, memory, source_mask):\n        \"\"\"answer-so-far ids (B, Lt) + memory -> scores (B, Lt, vocab_size)\"\"\"\n        target_mask = make_target_mask(target)\n        x = self.decoder(self.embedding(target), memory, target_mask, source_mask)\n        return self.output_layer(x)\n\n    def forward(self, source, target):\n        \"\"\"Training: encode the question, then decode the whole answer at once.\"\"\"\n        memory, source_mask = self.encode(source)\n        return self.decode(target, memory, source_mask)\n", "ann": [{"r": [38, 39], "note": "Step 1: one embedding shared by questions and answers."}, {"r": [41, 42], "note": "Steps 5 and 6: the two stacks."}, {"r": [46, 46], "note": "128 numbers \u2192 one score per vocabulary word."}, {"r": [48, 52], "note": "Question \u2192 memory. chat.py calls this only once per question."}, {"r": [54, 58], "note": "Answer-so-far + memory \u2192 scores for the next word."}, {"r": [60, 63], "note": "Training: encode, then decode the whole answer at once."}]}, "train": {"path": "train.py", "src": "# =====================================================================\n# train.py  -  TRAINS THE TRANSFORMER\n# =====================================================================\n# Run:  python train.py\n#\n# Steps:\n#   1. Load the Q&A pairs\n#   2. Build + save the tokenizer (vocabulary)\n#   3. Split the data into training (90%) and validation (10%)\n#   4. Train for EPOCHS rounds, saving the best model\n# =====================================================================\n\nimport os\nimport torch\nimport torch.nn as nn\n\nfrom torch.utils.data import DataLoader, random_split\n\nimport config\nfrom tokenizer import Tokenizer\nfrom dataset import UniversityDataset, collate_fn, load_qa_pairs\nfrom transformer import UniversityTransformer\n\n\ndef run_one_batch(model, source, target, criterion):\n    \"\"\"\n    TEACHER FORCING - the decoder is given the correct answer, shifted by\n    one, and must predict the next word at every position:\n\n        target          : <BOS> the fee is 500 . <EOS>\n        decoder_input   : <BOS> the fee is 500 .          (drop last)\n        expected_output :       the fee is 500 . <EOS>    (drop first)\n\n    Returns the loss (how wrong the predictions were).\n    \"\"\"\n    source = source.to(config.DEVICE)\n    target = target.to(config.DEVICE)\n\n    decoder_input = target[:, :-1]\n    expected_output = target[:, 1:]\n\n    logits = model(source, decoder_input)   # (batch, length, vocab_size)\n\n    # CrossEntropyLoss wants a flat list of predictions and correct answers:\n    #   logits  -> (batch * length, vocab_size)\n    #   targets -> (batch * length)\n    return criterion(\n        logits.reshape(-1, logits.shape[-1]),\n        expected_output.reshape(-1),\n    )\n\n\ndef main():\n    print(\"Training device:\", config.DEVICE)\n\n    # ---------------- 1. Load data ----------------\n    qa_pairs = load_qa_pairs(config.DATA_PATH)\n    print(\"Q&A pairs:\", len(qa_pairs))\n\n    # ---------------- 2. Tokenizer ----------------\n    tokenizer = Tokenizer()\n    all_texts = [p[\"question\"] for p in qa_pairs] + [p[\"answer\"] for p in qa_pairs]\n    tokenizer.build_vocab(all_texts)\n    print(\"Vocabulary size:\", tokenizer.vocab_size)\n\n    os.makedirs(\"saved_model\", exist_ok=True)\n    tokenizer.save(config.TOKENIZER_PATH)\n\n    # ---------------- 3. Train / validation split ----------------\n    dataset = UniversityDataset(qa_pairs, tokenizer)\n\n    val_size = max(1, int(len(dataset) * config.VALIDATION_SPLIT))\n    train_size = len(dataset) - val_size\n\n    # manual_seed(42) -> the same split every run (results are repeatable)\n    train_data, val_data = random_split(\n        dataset, [train_size, val_size],\n        generator=torch.Generator().manual_seed(42),\n    )\n\n    train_loader = DataLoader(train_data, batch_size=config.BATCH_SIZE,\n                              shuffle=True, collate_fn=collate_fn)\n    val_loader = DataLoader(val_data, batch_size=config.BATCH_SIZE,\n                            shuffle=False, collate_fn=collate_fn)\n\n    # ---------------- 4. Model, loss, optimizer ----------------\n    # Store the settings in a dict so they are saved WITH the weights.\n    # chat.py reads them back, so the two files can never disagree.\n    model_settings = dict(\n        vocab_size=tokenizer.vocab_size,\n        embedding_dim=config.EMBEDDING_DIM,\n        num_heads=config.NUM_HEADS,\n        num_encoder_layers=config.NUM_ENCODER_LAYERS,\n        num_decoder_layers=config.NUM_DECODER_LAYERS,\n        max_length=config.MAX_LENGTH,\n        dropout=config.DROPOUT,\n    )\n    model = UniversityTransformer(**model_settings).to(config.DEVICE)\n\n    num_params = sum(p.numel() for p in model.parameters())\n    print(f\"Model parameters: {num_params:,}\")\n\n    # ignore_index=PAD_ID -> padding positions don't count toward the loss\n    criterion = nn.CrossEntropyLoss(ignore_index=config.PAD_ID)\n    optimizer = torch.optim.AdamW(model.parameters(), lr=config.LEARNING_RATE)\n\n    # ---------------- 5. Training loop ----------------\n    best_val_loss = float(\"inf\")\n\n    for epoch in range(1, config.EPOCHS + 1):\n\n        # ----- TRAIN -----\n        model.train()          # switch dropout ON\n        train_loss = 0.0\n        for source, target in train_loader:\n            optimizer.zero_grad()                       # 1. clear old gradients\n            loss = run_one_batch(model, source, target, criterion)  # 2. forward + loss\n            loss.backward()                             # 3. compute gradients\n            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)  # 4. limit huge gradients\n            optimizer.step()                            # 5. update weights\n            train_loss += loss.item()\n        train_loss /= len(train_loader)\n\n        # ----- VALIDATE (no learning, just measuring) -----\n        model.eval()           # switch dropout OFF\n        val_loss = 0.0\n        with torch.no_grad():  # no gradients needed -> faster, less memory\n            for source, target in val_loader:\n                val_loss += run_one_batch(model, source, target, criterion).item()\n        val_loss /= len(val_loader)\n\n        message = f\"Epoch {epoch:3d}/{config.EPOCHS} | train loss {train_loss:.4f} | val loss {val_loss:.4f}\"\n\n        # ----- SAVE if this is the best model so far -----\n        if val_loss < best_val_loss:\n            best_val_loss = val_loss\n            torch.save({\"model_state\": model.state_dict(),\n                        \"settings\": model_settings},\n                       config.MODEL_PATH)\n            message += \"  <- saved\"\n\n        print(message)\n\n    print(f\"\\nTraining finished. Best validation loss: {best_val_loss:.4f}\")\n    print(\"Now run:  python chat.py\")\n\n\n# Only run main() when this file is run directly (python train.py),\n# not when it's imported. Also required on Windows for DataLoader.\nif __name__ == \"__main__\":\n    main()\n", "ann": [{"r": [39, 40], "note": "Teacher forcing: input drops the last token, expected output drops the first."}, {"r": [47, 49], "note": "Flatten so CrossEntropyLoss compares every predicted word with the right one."}, {"r": [72, 78], "note": "90% train / 10% validation, the same split every run."}, {"r": [104, 105], "note": "Loss ignores <PAD>; AdamW updates the weights."}, {"r": [116, 120], "note": "The 5 steps: clear \u2192 forward + loss \u2192 backward \u2192 clip \u2192 step."}, {"r": [135, 139], "note": "Save only the best model, together with its settings."}]}, "chat": {"path": "chat.py", "src": "# =====================================================================\n# chat.py  -  TALK TO THE TRAINED CHATBOT\n# =====================================================================\n# Run:  python chat.py     (after python train.py)\n#\n# In training the decoder was GIVEN the correct answer (teacher forcing).\n# Now there is no answer, so the decoder builds it ONE WORD AT A TIME:\n#\n#   decoder sees: <BOS>                    -> predicts \"the\"\n#   decoder sees: <BOS> the                -> predicts \"fee\"\n#   decoder sees: <BOS> the fee            -> predicts \"is\"\n#   ...                                    -> predicts <EOS>  -> stop\n#\n# This is called AUTOREGRESSIVE GREEDY DECODING\n# (\"greedy\" = always pick the single highest-scoring word).\n# =====================================================================\n\nimport torch\n\nimport config\nfrom tokenizer import Tokenizer\nfrom dataset import text_to_ids\nfrom transformer import UniversityTransformer\n\n\ndef load_chatbot():\n    \"\"\"Load the saved vocabulary and model weights.\"\"\"\n    tokenizer = Tokenizer()\n    tokenizer.load(config.TOKENIZER_PATH)\n\n    checkpoint = torch.load(config.MODEL_PATH, map_location=config.DEVICE,\n                            weights_only=True)\n\n    # Rebuild the model with the SAME settings used in training,\n    # then pour the trained weights into it.\n    model = UniversityTransformer(**checkpoint[\"settings\"]).to(config.DEVICE)\n    model.load_state_dict(checkpoint[\"model_state\"])\n    model.eval()   # dropout OFF\n\n    return tokenizer, model\n\n\n@torch.no_grad()   # no training here, so no gradients needed\ndef generate_answer(question, tokenizer, model):\n\n    # 1. Question -> ids. text_to_ids also cuts very long questions,\n    #    which would otherwise crash the position embedding.\n    source_ids = text_to_ids(tokenizer, question)\n    source = torch.tensor([source_ids], device=config.DEVICE)   # shape (1, len)\n\n    # 2. Run the ENCODER only ONCE. The question doesn't change while\n    #    we write the answer, so its \"memory\" can be reused every step.\n    memory, source_mask = model.encode(source)\n\n    # 3. The answer starts with only <BOS>.\n    answer_ids = [config.BOS_ID]\n\n    # Never longer than MAX_LENGTH (position embedding limit)\n    max_steps = min(config.MAX_ANSWER_TOKENS, config.MAX_LENGTH - 1)\n\n    for _ in range(max_steps):\n        target = torch.tensor([answer_ids], device=config.DEVICE)\n\n        # Only the DECODER runs each step (it reads the encoder's memory\n        # through cross-attention).\n        logits = model.decode(target, memory, source_mask)   # (1, current_len, vocab_size)\n\n        # Only the LAST position matters: it's the guess for the next word.\n        next_id = logits[0, -1].argmax().item()\n\n        if next_id == config.EOS_ID:          # model says \"I'm done\"\n            break\n        answer_ids.append(next_id)\n\n    # 4. ids -> text (skip the starting <BOS>)\n    return tokenizer.decode(answer_ids[1:])\n\n\ndef main():\n    tokenizer, model = load_chatbot()\n\n    print(\"\\n=== UNIVERSITY INFORMATION CHATBOT ===\")\n    print(\"Type 'exit' to quit.\")\n\n    while True:\n        question = input(\"\\nStudent: \").strip()\n\n        if question.lower() in (\"exit\", \"quit\"):\n            break\n        if not question:          # ignore empty Enter presses\n            continue\n\n        print(\"Chatbot:\", generate_answer(question, tokenizer, model))\n\n\nif __name__ == \"__main__\":\n    main()\n", "ann": [{"r": [26, 40], "note": "Load vocabulary, rebuild the model from saved settings, load weights, eval mode."}, {"r": [53, 53], "note": "The encoder runs only ONCE per question."}, {"r": [61, 73], "note": "Greedy decoding: decode \u2192 last position \u2192 argmax \u2192 stop at <EOS>."}, {"r": [76, 76], "note": "IDs back to a sentence."}]}}, "data": {"question": "What is the fee structure?", "answer": "the fee structure depends on the selected programme.", "src": ["<BOS>", "what", "is", "the", "fee", "structure", "?", "<EOS>"], "tgt": ["<BOS>", "the", "fee", "structure", "depends", "on", "the", "selected", "programme", "."], "enc": [[0.121, 0.085, 0.103, 0.091, 0.125, 0.097, 0.14, 0.239], [0.116, 0.144, 0.16, 0.118, 0.135, 0.109, 0.089, 0.129], [0.101, 0.146, 0.102, 0.111, 0.125, 0.242, 0.079, 0.094], [0.114, 0.145, 0.172, 0.128, 0.135, 0.129, 0.108, 0.07], [0.09, 0.135, 0.09, 0.124, 0.181, 0.123, 0.096, 0.161], [0.095, 0.134, 0.099, 0.107, 0.184, 0.12, 0.109, 0.152], [0.205, 0.14, 0.11, 0.113, 0.089, 0.147, 0.128, 0.068], [0.108, 0.088, 0.122, 0.102, 0.161, 0.171, 0.112, 0.136]], "cross": [[0.055, 0.081, 0.148, 0.077, 0.208, 0.271, 0.031, 0.13], [0.07, 0.149, 0.097, 0.162, 0.211, 0.187, 0.07, 0.055], [0.104, 0.103, 0.083, 0.305, 0.096, 0.081, 0.195, 0.033], [0.159, 0.121, 0.069, 0.215, 0.113, 0.094, 0.179, 0.051], [0.106, 0.138, 0.113, 0.08, 0.1, 0.106, 0.232, 0.126], [0.114, 0.072, 0.121, 0.057, 0.093, 0.134, 0.066, 0.343], [0.09, 0.132, 0.127, 0.154, 0.128, 0.102, 0.156, 0.112], [0.205, 0.106, 0.096, 0.139, 0.087, 0.102, 0.144, 0.121], [0.385, 0.029, 0.057, 0.106, 0.033, 0.038, 0.139, 0.213], [0.284, 0.086, 0.081, 0.1, 0.052, 0.07, 0.167, 0.159]], "cross_heads": [[[0.055, 0.038, 0.154, 0.054, 0.122, 0.186, 0.039, 0.351], [0.036, 0.378, 0.083, 0.15, 0.113, 0.113, 0.113, 0.014], [0.104, 0.233, 0.157, 0.163, 0.157, 0.101, 0.061, 0.024], [0.116, 0.138, 0.099, 0.201, 0.167, 0.108, 0.105, 0.065], [0.055, 0.117, 0.101, 0.138, 0.115, 0.107, 0.299, 0.069], [0.042, 0.011, 0.053, 0.02, 0.044, 0.061, 0.012, 0.757], [0.051, 0.191, 0.127, 0.127, 0.157, 0.136, 0.14, 0.072], [0.093, 0.141, 0.092, 0.164, 0.136, 0.152, 0.079, 0.142], [0.38, 0.038, 0.097, 0.068, 0.028, 0.061, 0.287, 0.04], [0.191, 0.144, 0.108, 0.09, 0.081, 0.11, 0.166, 0.11]], [[0.123, 0.021, 0.045, 0.19, 0.151, 0.37, 0.047, 0.053], [0.023, 0.043, 0.197, 0.051, 0.348, 0.258, 0.022, 0.06], [0.12, 0.07, 0.09, 0.264, 0.156, 0.128, 0.094, 0.078], [0.164, 0.084, 0.087, 0.3, 0.107, 0.081, 0.15, 0.027], [0.178, 0.226, 0.097, 0.068, 0.086, 0.123, 0.076, 0.145], [0.273, 0.069, 0.037, 0.122, 0.087, 0.206, 0.101, 0.105], [0.102, 0.131, 0.198, 0.072, 0.196, 0.131, 0.057, 0.113], [0.187, 0.122, 0.105, 0.065, 0.074, 0.116, 0.142, 0.189], [0.192, 0.042, 0.081, 0.321, 0.072, 0.062, 0.209, 0.022], [0.505, 0.053, 0.035, 0.111, 0.048, 0.07, 0.07, 0.108]], [[0.038, 0.203, 0.223, 0.046, 0.177, 0.221, 0.028, 0.065], [0.163, 0.114, 0.042, 0.364, 0.094, 0.079, 0.129, 0.016], [0.064, 0.051, 0.045, 0.342, 0.031, 0.052, 0.396, 0.019], [0.081, 0.053, 0.023, 0.273, 0.051, 0.079, 0.392, 0.048], [0.163, 0.133, 0.162, 0.028, 0.15, 0.094, 0.03, 0.24], [0.134, 0.14, 0.136, 0.035, 0.074, 0.07, 0.036, 0.376], [0.082, 0.084, 0.053, 0.276, 0.06, 0.059, 0.292, 0.095], [0.406, 0.066, 0.1, 0.089, 0.073, 0.076, 0.094, 0.094], [0.057, 0.023, 0.037, 0.021, 0.024, 0.026, 0.051, 0.761], [0.1, 0.072, 0.071, 0.098, 0.045, 0.049, 0.246, 0.32]], [[0.002, 0.061, 0.171, 0.02, 0.38, 0.306, 0.01, 0.05], [0.058, 0.06, 0.065, 0.083, 0.29, 0.298, 0.016, 0.129], [0.128, 0.06, 0.04, 0.449, 0.04, 0.043, 0.229, 0.01], [0.277, 0.207, 0.065, 0.084, 0.125, 0.11, 0.07, 0.062], [0.026, 0.075, 0.092, 0.086, 0.049, 0.099, 0.523, 0.049], [0.006, 0.068, 0.258, 0.052, 0.168, 0.199, 0.116, 0.133], [0.124, 0.121, 0.129, 0.14, 0.1, 0.082, 0.137, 0.166], [0.134, 0.095, 0.088, 0.237, 0.064, 0.063, 0.259, 0.06], [0.911, 0.013, 0.013, 0.013, 0.007, 0.003, 0.01, 0.03], [0.341, 0.077, 0.111, 0.101, 0.035, 0.05, 0.187, 0.097]]], "steps": [{"input": ["<BOS>"], "top": [["the", 0.985], ["you", 0.002], ["cell", 0.001], ["rv", 0.0], ["scholarships", 0.0]]}, {"input": ["<BOS>", "the"], "top": [["fee", 0.964], ["placement", 0.005], ["criteria", 0.002], ["university", 0.002], ["selected", 0.002]]}, {"input": ["<BOS>", "the", "fee"], "top": [["structure", 0.978], ["portal", 0.001], ["depends", 0.001], ["can", 0.001], ["students", 0.001]]}, {"input": ["<BOS>", "the", "fee", "structure"], "top": [["depends", 0.969], ["accommodation", 0.002], ["contact", 0.001], ["or", 0.001], ["job", 0.001]]}, {"input": ["<BOS>", "the", "fee", "structure", "depends"], "top": [["on", 0.972], ["or", 0.001], ["fee", 0.001], ["campus", 0.001], ["through", 0.001]]}, {"input": ["<BOS>", "the", "fee", "structure", "depends", "on"], "top": [["the", 0.982], ["campus", 0.003], ["multiple", 0.001], ["criteria", 0.001], ["structure", 0.001]]}, {"input": ["<BOS>", "the", "fee", "structure", "depends", "on", "the"], "top": [["selected", 0.967], ["fee", 0.003], ["admissions", 0.003], ["or", 0.001], [".", 0.001]]}, {"input": ["<BOS>", "the", "fee", "structure", "depends", "on", "the", "selected"], "top": [["programme", 0.972], ["job", 0.001], ["are", 0.001], ["in", 0.001], ["students", 0.001]]}, {"input": ["<BOS>", "the", "fee", "structure", "depends", "on", "the", "selected", "programme"], "top": [[".", 0.988], ["is", 0.001], ["the", 0.001], ["<EOS>", 0.0], ["depends", 0.0]]}, {"input": ["<BOS>", "the", "fee", "structure", "depends", "on", "the", "selected", "programme", "."], "top": [["<EOS>", 0.99], ["job", 0.001], ["can", 0.0], ["programme", 0.0], ["depends", 0.0]]}], "curve": [[1, 4.7401, 4.4194], [2, 4.2357, 4.2073], [3, 3.9082, 4.0625], [4, 3.6771, 3.9203], [5, 3.5302, 3.7849], [6, 3.3235, 3.6245], [7, 3.1587, 3.4609], [8, 2.9315, 3.2993], [9, 2.7476, 3.1469], [10, 2.604, 2.9861], [11, 2.3885, 2.8393], [12, 2.3114, 2.7192], [13, 2.1869, 2.6048], [14, 1.9383, 2.4715], [15, 1.8636, 2.3508], [16, 1.6572, 2.2402], [17, 1.5687, 2.1463], [18, 1.4852, 2.0663], [19, 1.3556, 1.9742], [20, 1.2991, 1.8836], [21, 1.1915, 1.8168], [22, 1.1048, 1.76], [23, 1.132, 1.6922], [24, 0.9759, 1.6215], [25, 0.9366, 1.5419], [26, 0.8734, 1.4746], [27, 0.7955, 1.411], [28, 0.8143, 1.3527], [29, 0.7371, 1.2814], [30, 0.6201, 1.1837], [31, 0.6257, 1.1173], [32, 0.595, 1.0914], [33, 0.5332, 1.0199], [34, 0.4819, 0.9421], [35, 0.4845, 0.9056], [36, 0.4315, 0.9483], [37, 0.4413, 0.8926], [38, 0.3926, 0.8106], [39, 0.3399, 0.7649], [40, 0.3085, 0.7765], [41, 0.3469, 0.7152], [42, 0.2772, 0.64], [43, 0.2604, 0.5935], [44, 0.2568, 0.5702], [45, 0.2368, 0.5535], [46, 0.2193, 0.5419], [47, 0.1996, 0.5412], [48, 0.2158, 0.5365], [49, 0.1919, 0.523], [50, 0.1738, 0.4868], [51, 0.1767, 0.4578], [52, 0.1627, 0.438], [53, 0.16, 0.4256], [54, 0.1386, 0.4205], [55, 0.1389, 0.4268], [56, 0.1271, 0.4143], [57, 0.1236, 0.3925], [58, 0.1165, 0.3861], [59, 0.1171, 0.3898], [60, 0.1151, 0.3987], [61, 0.1162, 0.394], [62, 0.097, 0.3847], [63, 0.108, 0.3832], [64, 0.1001, 0.3906], [65, 0.0906, 0.3914], [66, 0.1006, 0.3569], [67, 0.0872, 0.3306], [68, 0.0811, 0.3201], [69, 0.0816, 0.3168], [70, 0.0749, 0.3202], [71, 0.0757, 0.3272], [72, 0.0716, 0.3278], [73, 0.0726, 0.3139], [74, 0.0659, 0.2983], [75, 0.063, 0.2914], [76, 0.0645, 0.2949], [77, 0.0611, 0.3051], [78, 0.0629, 0.3111], [79, 0.0593, 0.3158], [80, 0.0553, 0.3247], [81, 0.0617, 0.3328], [82, 0.0599, 0.3366], [83, 0.0594, 0.3357], [84, 0.0516, 0.3298], [85, 0.0526, 0.3196], [86, 0.0479, 0.3084], [87, 0.0487, 0.302], [88, 0.05, 0.2993], [89, 0.0447, 0.3001], [90, 0.0482, 0.3031], [91, 0.0423, 0.3069], [92, 0.0442, 0.3105], [93, 0.0444, 0.3109], [94, 0.0432, 0.3106], [95, 0.0415, 0.3103], [96, 0.0386, 0.3104], [97, 0.0385, 0.3099], [98, 0.0393, 0.3116], [99, 0.0409, 0.3152], [100, 0.0427, 0.3201]], "vocab": {"<PAD>": 0, "<UNK>": 1, "<BOS>": 2, "<EOS>": 3, "what": 4, "is": 5, "rv": 6, "university": 7, "?": 8, "tell": 9, "me": 10, "about": 11, ".": 12, "where": 13, "located": 14, "the": 15, "courses": 16, "are": 17, "offered": 18, "available": 19, "at": 20, "which": 21, "programmes": 22, "can": 23, "i": 24, "study": 25, "how": 26, "apply": 27, "for": 28, "admission": 29, "process": 30, "do": 31, "get": 32, "does": 33, "offer": 34, "scholarships": 35, "a": 36, "scholarship": 37, "fee": 38, "structure": 39, "much": 40, "fees": 41, "course": 42, "hostel": 43, "facility": 44, "have": 45, "there": 46, "library": 47, "campus": 48, "placements": 49, "placement": 50, "support": 51, "contact": 52, "information": 53, "private": 54, "in": 55, "bengaluru": 56, ",": 57, "karnataka": 58, "offers": 59, "undergraduate": 60, "and": 61, "postgraduate": 62, "across": 63, "multiple": 64, "disciplines": 65, "you": 66, "through": 67, "portal": 68, "follow": 69, "selection": 70, "subject": 71, "to": 72, "eligibility": 73, "criteria": 74, "depends": 75, "on": 76, "selected": 77, "programme": 78, "accommodation": 79, "students": 80, "has": 81, "with": 82, "books": 83, "journals": 84, "digital": 85, "resources": 86, "cell": 87, "helps": 88, "internships": 89, "job": 90, "opportunities": 91, "official": 92, "website": 93, "or": 94, "admissions": 95, "office": 96}, "pe": [[0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0], [0.841, 0.54, 0.762, 0.648, 0.682, 0.732, 0.605, 0.796, 0.533, 0.846, 0.468, 0.884, 0.409, 0.912, 0.357, 0.934, 0.311, 0.95, 0.27, 0.963, 0.235, 0.972, 0.204, 0.979, 0.177, 0.984, 0.153, 0.988, 0.133, 0.991, 0.115, 0.993, 0.1, 0.995, 0.086, 0.996, 0.075, 0.997, 0.065, 0.998, 0.056, 0.998, 0.049, 0.999, 0.042, 0.999, 0.037, 0.999, 0.032, 1.0, 0.027, 1.0, 0.024, 1.0, 0.021, 1.0, 0.018, 1.0, 0.015, 1.0, 0.013, 1.0, 0.012, 1.0], [0.909, -0.416, 0.987, -0.16, 0.997, 0.071, 0.963, 0.269, 0.902, 0.431, 0.827, 0.562, 0.747, 0.665, 0.667, 0.745, 0.591, 0.807, 0.521, 0.854, 0.457, 0.89, 0.399, 0.917, 0.348, 0.937, 0.303, 0.953, 0.264, 0.965, 0.229, 0.973, 0.199, 0.98, 0.172, 0.985, 0.149, 0.989, 0.13, 0.992, 0.112, 0.994, 0.097, 0.995, 0.084, 0.996, 0.073, 0.997, 0.063, 0.998, 0.055, 0.999, 0.047, 0.999, 0.041, 0.999, 0.036, 0.999, 0.031, 1.0, 0.027, 1.0, 0.023, 1.0], [0.141, -0.99, 0.517, -0.856, 0.778, -0.628, 0.93, -0.368, 0.993, -0.116, 0.994, 0.11, 0.954, 0.301, 0.889, 0.458, 0.813, 0.583, 0.732, 0.681, 0.653, 0.757, 0.578, 0.816, 0.509, 0.861, 0.446, 0.895, 0.389, 0.921, 0.34, 0.941, 0.296, 0.955, 0.257, 0.966, 0.223, 0.975, 0.194, 0.981, 0.168, 0.986, 0.146, 0.989, 0.126, 0.992, 0.109, 0.994, 0.095, 0.996, 0.082, 0.997, 0.071, 0.997, 0.062, 0.998, 0.053, 0.999, 0.046, 0.999, 0.04, 0.999, 0.035, 0.999], [-0.757, -0.654, -0.317, -0.949, 0.142, -0.99, 0.518, -0.856, 0.778, -0.628, 0.93, -0.368, 0.993, -0.116, 0.994, 0.11, 0.954, 0.301, 0.889, 0.458, 0.813, 0.583, 0.732, 0.681, 0.653, 0.758, 0.578, 0.816, 0.508, 0.861, 0.446, 0.895, 0.389, 0.921, 0.34, 0.941, 0.295, 0.955, 0.257, 0.966, 0.223, 0.975, 0.194, 0.981, 0.168, 0.986, 0.146, 0.989, 0.126, 0.992, 0.109, 0.994, 0.095, 0.996, 0.082, 0.997, 0.071, 0.997, 0.062, 0.998, 0.053, 0.999, 0.046, 0.999], [-0.959, 0.284, -0.928, -0.373, -0.571, -0.821, -0.105, -0.994, 0.324, -0.946, 0.649, -0.76, 0.859, -0.512, 0.968, -0.252, 1.0, -0.01, 0.98, 0.2, 0.927, 0.376, 0.856, 0.518, 0.777, 0.63, 0.696, 0.718, 0.618, 0.786, 0.546, 0.838, 0.479, 0.878, 0.42, 0.908, 0.366, 0.931, 0.319, 0.948, 0.277, 0.961, 0.241, 0.971, 0.209, 0.978, 0.182, 0.983, 0.157, 0.988, 0.136, 0.991, 0.118, 0.993, 0.102, 0.995, 0.089, 0.996, 0.077, 0.997, 0.067, 0.998, 0.058, 0.998], [-0.279, 0.96, -0.885, 0.465, -0.977, -0.211, -0.685, -0.728, -0.23, -0.973, 0.218, -0.976, 0.574, -0.819, 0.814, -0.581, 0.947, -0.321, 0.997, -0.072, 0.989, 0.147, 0.943, 0.332, 0.876, 0.483, 0.798, 0.603, 0.717, 0.697, 0.639, 0.769, 0.565, 0.825, 0.497, 0.868, 0.435, 0.9, 0.38, 0.925, 0.331, 0.944, 0.288, 0.958, 0.25, 0.968, 0.217, 0.976, 0.189, 0.982, 0.164, 0.987, 0.142, 0.99, 0.123, 0.992, 0.106, 0.994, 0.092, 0.996, 0.08, 0.997, 0.069, 0.998], [0.657, 0.754, -0.22, 0.976, -0.859, 0.511, -0.986, -0.166, -0.714, -0.7, -0.264, -0.965, 0.189, -0.982, 0.553, -0.834, 0.8, -0.599, 0.941, -0.339, 0.996, -0.089, 0.991, 0.133, 0.947, 0.32, 0.881, 0.473, 0.804, 0.595, 0.723, 0.691, 0.644, 0.765, 0.57, 0.822, 0.501, 0.865, 0.439, 0.898, 0.384, 0.924, 0.334, 0.942, 0.291, 0.957, 0.253, 0.968, 0.22, 0.976, 0.191, 0.982, 0.165, 0.986, 0.143, 0.99, 0.124, 0.992, 0.108, 0.994, 0.093, 0.996, 0.081, 0.997], [0.989, -0.146, 0.601, 0.799, -0.28, 0.96, -0.886, 0.464, -0.977, -0.212, -0.685, -0.729, -0.23, -0.973, 0.218, -0.976, 0.574, -0.819, 0.814, -0.581, 0.947, -0.321, 0.997, -0.072, 0.989, 0.148, 0.943, 0.332, 0.876, 0.483, 0.798, 0.603, 0.717, 0.697, 0.639, 0.769, 0.565, 0.825, 0.496, 0.868, 0.435, 0.901, 0.38, 0.925, 0.331, 0.944, 0.288, 0.958, 0.25, 0.968, 0.217, 0.976, 0.189, 0.982, 0.164, 0.987, 0.142, 0.99, 0.123, 0.992, 0.106, 0.994, 0.092, 0.996], [0.412, -0.911, 0.998, 0.06, 0.449, 0.893, -0.425, 0.905, -0.94, 0.342, -0.946, -0.324, -0.608, -0.794, -0.144, -0.99, 0.291, -0.957, 0.626, -0.779, 0.845, -0.534, 0.962, -0.274, 1.0, -0.03, 0.983, 0.184, 0.932, 0.362, 0.862, 0.507, 0.783, 0.622, 0.703, 0.711, 0.625, 0.781, 0.552, 0.834, 0.485, 0.875, 0.424, 0.905, 0.37, 0.929, 0.323, 0.946, 0.281, 0.96, 0.244, 0.97, 0.212, 0.977, 0.184, 0.983, 0.159, 0.987, 0.138, 0.99, 0.12, 0.993, 0.104, 0.995], [-0.544, -0.839, 0.693, -0.721, 0.938, 0.348, 0.209, 0.978, -0.613, 0.79, -0.988, 0.157, -0.88, -0.475, -0.488, -0.873, -0.021, -1.0, 0.392, -0.92, 0.696, -0.718, 0.886, -0.464, 0.979, -0.206, 1.0, 0.031, 0.972, 0.235, 0.915, 0.404, 0.841, 0.54, 0.762, 0.648, 0.682, 0.732, 0.605, 0.796, 0.533, 0.846, 0.468, 0.884, 0.409, 0.912, 0.357, 0.934, 0.311, 0.95, 0.27, 0.963, 0.235, 0.972, 0.204, 0.979, 0.177, 0.984, 0.153, 0.988, 0.133, 0.991, 0.115, 0.993], [-1.0, 0.004, -0.101, -0.995, 0.923, -0.385, 0.758, 0.652, -0.097, 0.995, -0.8, 0.601, -0.997, -0.074, -0.768, -0.641, -0.331, -0.944, 0.129, -0.992, 0.508, -0.861, 0.772, -0.635, 0.927, -0.376, 0.992, -0.123, 0.995, 0.104, 0.955, 0.296, 0.891, 0.454, 0.815, 0.58, 0.734, 0.679, 0.655, 0.756, 0.58, 0.815, 0.51, 0.86, 0.447, 0.894, 0.391, 0.92, 0.341, 0.94, 0.297, 0.955, 0.258, 0.966, 0.224, 0.975, 0.194, 0.981, 0.169, 0.986, 0.146, 0.989, 0.127, 0.992], [-0.537, 0.844, -0.823, -0.568, 0.413, -0.911, 0.998, 0.061, 0.448, 0.894, -0.426, 0.905, -0.94, 0.341, -0.946, -0.324, -0.608, -0.794, -0.144, -0.99, 0.292, -0.957, 0.627, -0.779, 0.846, -0.534, 0.962, -0.274, 1.0, -0.029, 0.983, 0.184, 0.932, 0.362, 0.862, 0.507, 0.783, 0.622, 0.703, 0.711, 0.625, 0.781, 0.552, 0.834, 0.485, 0.875, 0.424, 0.906, 0.37, 0.929, 0.323, 0.946, 0.281, 0.96, 0.244, 0.97, 0.212, 0.977, 0.184, 0.983, 0.159, 0.987, 0.138, 0.99], [0.42, 0.907, -0.966, 0.259, -0.318, -0.948, 0.832, -0.555, 0.856, 0.517, 0.047, 0.999, -0.718, 0.696, -0.999, 0.035, -0.825, -0.566, -0.406, -0.914, 0.059, -0.998, 0.455, -0.891, 0.738, -0.675, 0.909, -0.418, 0.987, -0.162, 0.998, 0.07, 0.964, 0.267, 0.903, 0.43, 0.828, 0.561, 0.747, 0.664, 0.668, 0.744, 0.592, 0.806, 0.521, 0.853, 0.457, 0.889, 0.4, 0.917, 0.349, 0.937, 0.303, 0.953, 0.264, 0.965, 0.229, 0.973, 0.199, 0.98, 0.172, 0.985, 0.15, 0.989], [0.991, 0.137, -0.429, 0.904, -0.879, -0.477, 0.327, -0.945, 1.0, -0.019, 0.509, 0.861, -0.37, 0.929, -0.921, 0.389, -0.96, -0.281, -0.638, -0.77, -0.177, -0.984, 0.264, -0.965, 0.607, -0.795, 0.834, -0.552, 0.956, -0.292, 0.999, -0.046, 0.985, 0.17, 0.936, 0.351, 0.867, 0.498, 0.789, 0.614, 0.708, 0.706, 0.63, 0.776, 0.557, 0.831, 0.489, 0.872, 0.428, 0.904, 0.374, 0.927, 0.326, 0.945, 0.284, 0.959, 0.246, 0.969, 0.214, 0.977, 0.186, 0.983, 0.161, 0.987], [0.65, -0.76, 0.411, 0.912, -0.968, 0.25, -0.311, -0.951, 0.836, -0.549, 0.853, 0.522, 0.042, 0.999, -0.721, 0.693, -1.0, 0.031, -0.823, -0.569, -0.404, -0.915, 0.061, -0.998, 0.457, -0.89, 0.739, -0.674, 0.909, -0.416, 0.987, -0.161, 0.997, 0.071, 0.963, 0.269, 0.902, 0.431, 0.827, 0.562, 0.747, 0.665, 0.667, 0.745, 0.591, 0.807, 0.521, 0.854, 0.457, 0.89, 0.399, 0.917, 0.348, 0.937, 0.303, 0.953, 0.264, 0.965, 0.229, 0.973, 0.199, 0.98, 0.172, 0.985], [-0.288, -0.958, 0.961, 0.278, -0.538, 0.843, -0.822, -0.569, 0.414, -0.91, 0.998, 0.062, 0.447, 0.894, -0.426, 0.905, -0.94, 0.34, -0.946, -0.325, -0.607, -0.795, -0.144, -0.99, 0.292, -0.956, 0.627, -0.779, 0.846, -0.534, 0.962, -0.273, 1.0, -0.029, 0.983, 0.184, 0.932, 0.363, 0.862, 0.507, 0.783, 0.622, 0.703, 0.712, 0.625, 0.781, 0.552, 0.834, 0.485, 0.875, 0.424, 0.906, 0.37, 0.929, 0.323, 0.947, 0.281, 0.96, 0.244, 0.97, 0.212, 0.977, 0.184, 0.983], [-0.961, -0.275, 0.834, -0.552, 0.181, 0.984, -0.999, 0.044, -0.135, -0.991, 0.911, -0.412, 0.774, 0.633, -0.075, 0.997, -0.788, 0.616, -0.998, -0.057, -0.777, -0.63, -0.342, -0.94, 0.118, -0.993, 0.5, -0.866, 0.767, -0.641, 0.924, -0.382, 0.992, -0.129, 0.995, 0.098, 0.957, 0.292, 0.893, 0.45, 0.817, 0.577, 0.736, 0.676, 0.657, 0.754, 0.582, 0.813, 0.512, 0.859, 0.449, 0.894, 0.392, 0.92, 0.342, 0.94, 0.298, 0.955, 0.259, 0.966, 0.225, 0.974, 0.195, 0.981], [-0.751, 0.66, 0.12, -0.993, 0.803, 0.596, -0.769, 0.639, -0.642, -0.767, 0.613, -0.79, 0.965, 0.26, 0.286, 0.958, -0.557, 0.83, -0.977, 0.215, -0.903, -0.429, -0.527, -0.85, -0.059, -0.998, 0.361, -0.932, 0.675, -0.738, 0.874, -0.486, 0.974, -0.227, 1.0, 0.012, 0.976, 0.219, 0.92, 0.391, 0.848, 0.53, 0.769, 0.64, 0.688, 0.725, 0.611, 0.792, 0.539, 0.842, 0.473, 0.881, 0.414, 0.91, 0.361, 0.932, 0.315, 0.949, 0.274, 0.962, 0.238, 0.971, 0.206, 0.978], [0.15, 0.989, -0.678, -0.735, 0.994, -0.111, -0.226, 0.974, -0.952, -0.306, 0.172, -0.985, 0.988, -0.158, 0.609, 0.793, -0.271, 0.962, -0.882, 0.471, -0.979, -0.205, -0.689, -0.725, -0.235, -0.972, 0.214, -0.977, 0.571, -0.821, 0.812, -0.584, 0.946, -0.323, 0.997, -0.074, 0.989, 0.145, 0.944, 0.331, 0.876, 0.481, 0.799, 0.602, 0.718, 0.696, 0.639, 0.769, 0.565, 0.825, 0.497, 0.868, 0.435, 0.9, 0.38, 0.925, 0.331, 0.943, 0.288, 0.958, 0.251, 0.968, 0.218, 0.976], [0.913, 0.408, -0.999, 0.041, 0.652, -0.758, 0.409, 0.913, -0.969, 0.249, -0.309, -0.951, 0.836, -0.548, 0.852, 0.523, 0.041, 0.999, -0.722, 0.692, -1.0, 0.03, -0.822, -0.569, -0.403, -0.915, 0.062, -0.998, 0.457, -0.889, 0.739, -0.673, 0.909, -0.416, 0.987, -0.16, 0.997, 0.071, 0.963, 0.269, 0.902, 0.431, 0.827, 0.562, 0.747, 0.665, 0.667, 0.745, 0.591, 0.807, 0.521, 0.854, 0.457, 0.89, 0.399, 0.917, 0.348, 0.937, 0.303, 0.953, 0.264, 0.965, 0.229, 0.973], [0.837, -0.548, -0.617, 0.787, -0.04, -0.999, 0.878, 0.48, -0.687, 0.727, -0.718, -0.696, 0.539, -0.842, 0.983, 0.184, 0.35, 0.937, -0.508, 0.862, -0.964, 0.264, -0.921, -0.389, -0.559, -0.829, -0.092, -0.996, 0.335, -0.942, 0.657, -0.754, 0.863, -0.505, 0.969, -0.245, 1.0, -0.004, 0.979, 0.206, 0.925, 0.38, 0.853, 0.521, 0.774, 0.633, 0.694, 0.72, 0.616, 0.787, 0.544, 0.839, 0.478, 0.879, 0.418, 0.908, 0.365, 0.931, 0.318, 0.948, 0.276, 0.961, 0.24, 0.971], [-0.009, -1.0, 0.2, 0.98, -0.71, -0.704, 0.989, -0.149, -0.194, 0.981, -0.96, -0.279, 0.147, -0.989, 0.984, -0.179, 0.624, 0.781, -0.256, 0.967, -0.875, 0.483, -0.981, -0.193, -0.697, -0.717, -0.244, -0.97, 0.206, -0.978, 0.566, -0.825, 0.808, -0.589, 0.945, -0.328, 0.997, -0.079, 0.99, 0.142, 0.945, 0.327, 0.878, 0.479, 0.8, 0.6, 0.72, 0.694, 0.641, 0.768, 0.567, 0.824, 0.498, 0.867, 0.437, 0.9, 0.381, 0.924, 0.332, 0.943, 0.289, 0.957, 0.251, 0.968], [-0.846, -0.533, 0.876, 0.482, -1.0, -0.031, 0.698, -0.716, 0.359, 0.933, -0.979, 0.203, -0.271, -0.963, 0.855, -0.518, 0.836, 0.549, 0.015, 1.0, -0.737, 0.676, -1.0, 0.011, -0.813, -0.583, -0.39, -0.921, 0.074, -0.997, 0.467, -0.884, 0.746, -0.666, 0.913, -0.409, 0.988, -0.153, 0.997, 0.077, 0.962, 0.274, 0.9, 0.436, 0.825, 0.565, 0.745, 0.668, 0.665, 0.747, 0.589, 0.808, 0.519, 0.855, 0.455, 0.891, 0.398, 0.918, 0.347, 0.938, 0.302, 0.953, 0.262, 0.965]]}};
+const D = P.data, CODE = P.code;
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/* ================= Python syntax highlighter ================= */
+const KW = new Set("def class return if else elif for in while import from as with not and or is None True False pass break continue lambda assert raise try except finally yield del".split(" "));
+const BI = new Set("self super len range print int float str list dict tuple zip max min sum open isinstance next".split(" "));
+const sp = (c, t) => `<span class="t-${c}">${esc(t)}</span>`;
+function highlight(src) {
+  const out = []; let tri = null;
+  for (const line of src.split("\n")) {
+    let i = 0, h = "";
+    while (i < line.length) {
+      if (tri) {
+        const j = line.indexOf(tri, i);
+        if (j < 0) { h += sp("s", line.slice(i)); i = line.length; }
+        else { h += sp("s", line.slice(i, j + 3)); i = j + 3; tri = null; }
+        continue;
+      }
+      const rest = line.slice(i); let m;
+      if (rest[0] === "#") { h += sp("c", rest); break; }
+      if ((m = rest.match(/^[rbf]?("""|''')/))) {
+        tri = m[1]; const j = rest.indexOf(tri, m[0].length);
+        if (j >= 0) { h += sp("s", rest.slice(0, j + 3)); i += j + 3; tri = null; }
+        else { h += sp("s", rest); i = line.length; }
+        continue;
+      }
+      if ((m = rest.match(/^[rbf]?("([^"\\]|\\.)*"|'([^'\\]|\\.)*')/))) { h += sp("s", m[0]); i += m[0].length; continue; }
+      if ((m = rest.match(/^@[\w.]+/))) { h += sp("d", m[0]); i += m[0].length; continue; }
+      if ((m = rest.match(/^\d+(\.\d+)?(e-?\d+)?/))) { h += sp("n", m[0]); i += m[0].length; continue; }
+      if ((m = rest.match(/^[A-Za-z_]\w*/))) {
+        const w = m[0]; let c = KW.has(w) ? "k" : BI.has(w) ? "b" : null;
+        if (!c && /(def|class)\s+$/.test(line.slice(0, i))) c = "f";
+        else if (!c && /^[A-Z][A-Z0-9_]+$/.test(w)) c = "const";
+        h += c ? sp(c, w) : esc(w); i += w.length; continue;
+      }
+      h += esc(line[i]); i++;
+    }
+    out.push(h);
+  }
+  return out;
+}
+
+/* ================= code viewer ================= */
+function codeViewer(id) {
+  const c = CODE[id];
+  const lines = highlight(c.src.replace(/\s+$/, ""));
+  const wrap = document.createElement("div");
+  wrap.className = "codewrap";
+  const notes = c.ann.map((a, k) =>
+    `<button class="note" data-k="${k}"><span class="k">${k + 1}</span><span>${esc(a.note)}<small>lines ${a.r[0]}${a.r[1] > a.r[0] ? "–" + a.r[1] : ""}</small></span></button>`).join("");
+  wrap.innerHTML = `
+    <div class="notes"><div class="ttl">Key lines · click one</div>${notes}</div>
+    <div class="code"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>
+      <span class="p">${esc(c.path)}</span><button class="all">Show all</button><button class="cp">Copy</button></div>
+      <pre>${lines.map((l, i) => `<span class="ln" data-l="${i + 1}"><span class="no">${i + 1}</span>${l || " "}</span>`).join("")}</pre></div>`;
+  const pre = $("pre", wrap), box = $(".code", wrap);
+  function pick(k) {
+    box.classList.remove("none");
+    wrap.querySelectorAll(".note").forEach(n => n.classList.toggle("on", +n.dataset.k === k));
+    const [a, b] = c.ann[k].r;
+    pre.querySelectorAll(".ln").forEach(l => { const n = +l.dataset.l; l.classList.toggle("hl", n >= a && n <= b); });
+    const first = pre.querySelector(`.ln[data-l="${a}"]`);
+    pre.scrollTo({ top: Math.max(0, first.offsetTop - pre.clientHeight / 3), behavior: "smooth" });
+  }
+  wrap.querySelectorAll(".note").forEach(n => n.onclick = () => pick(+n.dataset.k));
+  $(".all", wrap).onclick = () => {
+    box.classList.add("none"); pre.querySelectorAll(".ln").forEach(l => l.classList.remove("hl"));
+    wrap.querySelectorAll(".note").forEach(n => n.classList.remove("on"));
+  };
+  $(".cp", wrap).onclick = e => {
+    try { navigator.clipboard.writeText(c.src); e.target.textContent = "Copied!"; setTimeout(() => e.target.textContent = "Copy", 1200); } catch (_) {}
+  };
+  setTimeout(() => pick(0), 0);
+  return wrap;
+}
+
+/* ================= small helpers ================= */
+function heat(rows, cols, M, color) {
+  const g = document.createElement("div");
+  g.className = "heat";
+  g.style.gridTemplateColumns = `auto repeat(${cols.length}, 46px)`;
+  let h = `<div></div>` + cols.map(c => `<div class="hd">${esc(c)}</div>`).join("");
+  M.forEach((r, i) => {
+    const mx = Math.max(...r);
+    h += `<div class="rh">${esc(rows[i])}</div>` + r.map(v => {
+      const a = Math.min(1, v / Math.max(mx, 1e-6));
+      return `<div class="cell" title="${esc(rows[i])} → ${(v * 100).toFixed(1)}%" style="background:rgba(${color},${(0.08 + a * 0.92).toFixed(3)})">${Math.round(v * 100)}</div>`;
+    }).join("");
+  });
+  g.innerHTML = h;
+  return g;
+}
+const tokChip = (t, extra = "") => `<div class="chip ${t.startsWith("<") ? "sp" : ""} ${extra}">${esc(t)}</div>`;
+
+/* ================= widgets ================= */
+const W = {};
+
+W.config = el => {
+  const s = [["128", "EMBEDDING_DIM", "numbers per word vector"], ["4", "NUM_HEADS", "attention heads (128 / 4 = 32 each)"],
+    ["3 + 3", "LAYERS", "encoder layers + decoder layers"], ["128", "MAX_LENGTH", "longest sentence in tokens"],
+    ["16", "BATCH_SIZE", "Q&A pairs per training step"], ["100", "EPOCHS", "passes over the training data"],
+    ["0.0003", "LEARNING_RATE", "size of each weight update"], ["10%", "VALIDATION_SPLIT", "held back for testing"]];
+  el.innerHTML = `<h4>The control panel</h4><p class="hint">Change a number here and every other file follows, because they all import <code>config</code>.</p>
+  <div class="settings">${s.map(x => `<div class="set"><div class="v">${x[0]}</div><div class="k">${x[1]}</div><div class="m">${x[2]}</div></div>`).join("")}</div>
+  <div class="lbl">Special tokens</div><div class="chips">
+  ${[["<PAD>", 0, "filler"], ["<UNK>", 1, "unknown word"], ["<BOS>", 2, "start"], ["<EOS>", 3, "stop talking"]].map(t => `<div class="chip sp">${esc(t[0])}<small>ID ${t[1]} · ${t[2]}</small></div>`).join("")}</div>`;
+};
+
+W.tokenizer = el => {
+  el.innerHTML = `<h4>Try the real tokenizer</h4><p class="hint">This uses the actual vocabulary saved by training (${Object.keys(D.vocab).length} words). Type any question and watch it become numbers. Words it never saw turn red.</p>
+  <input type="text" id="tokin" value="What is the fee structure for hostel students?">
+  <div class="lbl">1 · tokenize() — split into words</div><div class="chips" id="tokw"></div>
+  <div class="lbl">2 · text_to_ids() — add &lt;BOS&gt; / &lt;EOS&gt; and look up each ID</div><div class="chips" id="toki"></div>
+  <div class="lbl">3 · decode() — numbers back to text</div><div class="mono" id="tokd" style="font-size:17px;color:var(--green)"></div>`;
+  const run = () => {
+    const words = ($("#tokin").value.toLowerCase().match(/\w+|[^\w\s]/g) || []);
+    $("#tokw").innerHTML = words.map(w => `<div class="chip">${esc(w)}</div>`).join("") || `<span class="hint">type something…</span>`;
+    const ids = [["<BOS>", 2], ...words.map(w => [w, D.vocab[w] ?? 1]), ["<EOS>", 3]];
+    $("#toki").innerHTML = ids.map(([w, i]) => {
+      const cls = w.startsWith("<") ? "sp" : i === 1 ? "unk" : "id";
+      return `<div class="chip ${cls}">${i}<small>${esc(i === 1 && !w.startsWith("<") ? w + " → <UNK>" : w)}</small></div>`;
+    }).join("");
+    const inv = Object.fromEntries(Object.entries(D.vocab).map(([w, i]) => [i, w]));
+    $("#tokd").textContent = ids.slice(1, -1).map(([, i]) => inv[i]).join(" ").replace(/\s+([.,!?;:])/g, "$1");
+  };
+  $("#tokin").oninput = run; run();
+};
+
+W.dataset = el => {
+  const enc = t => [2, ...t.split(" ").map(w => D.vocab[w] ?? 1), 3];
+  const rows = ["where is the university ?", "what is the fee ?", "fees ?", "hostel ?"].map(t => [t, enc(t)]);
+  const L = Math.max(...rows.map(r => r[1].length));
+  el.innerHTML = `<h4>collate_fn() turns a ragged batch into a rectangle</h4><p class="hint">A tensor must be a rectangle. <code>pad_sequence</code> fills shorter rows with <code>0</code> (&lt;PAD&gt;). The masks and <code>ignore_index</code> later make the model ignore those zeros.</p>
+  <div style="display:grid;grid-template-columns:auto 1fr;gap:10px 16px;align-items:center">
+  ${rows.map(([t, ids]) => `<div class="mono" style="color:var(--dim);font-size:14px">${esc(t)}</div><div class="chips">${ids.map(i => `<div class="chip ${i === 2 || i === 3 ? "sp" : "id"}">${i}</div>`).join("")}${Array(L - ids.length).fill(`<div class="chip pad">0</div>`).join("")}</div>`).join("")}
+  </div><div class="shapes"><span class="shape">batch shape <b>(4, ${L})</b></span><span class="shape">dashed = padding</span></div>`;
+};
+
+W.embeddings = el => {
+  el.innerHTML = `<h4>Positional encoding: a unique fingerprint for every position</h4>
+  <p class="hint">The real <code>pe</code> table from your model: 24 positions (rows) × the first 64 of 128 dimensions (columns). Left columns wave fast, right columns slowly, so every row is different. Hover to read a value.</p>
+  <div class="row" style="align-items:flex-start"><canvas id="pecan" width="768" height="288" style="border-radius:10px;max-width:100%;image-rendering:pixelated;cursor:crosshair"></canvas>
+  <div style="flex:1;min-width:260px"><div class="lbl" style="margin-top:0">What the model actually receives</div>
+  <div class="flow" style="flex-direction:column;gap:6px">
+   <div class="blk" style="border-color:var(--blue)"><b style="color:var(--blue)">token_embedding("fee")</b><small>meaning · learned · × √128</small></div>
+   <div class="ar" style="text-align:center">+</div>
+   <div class="blk" style="border-color:var(--orange)"><b style="color:var(--orange)">pe[position 4]</b><small>order · fixed</small></div>
+   <div class="ar" style="text-align:center">=</div>
+   <div class="blk" style="border-color:var(--purple)"><b style="color:var(--purple)">input vector</b><small>128 numbers</small></div></div>
+  <div class="mono" id="peval" style="margin-top:12px;color:var(--dim);font-size:13.5px">hover the heatmap</div></div></div>`;
+  const cv = $("#pecan"), ctx = cv.getContext("2d"), cw = 12, ch = 12;
+  D.pe.forEach((r, y) => r.forEach((v, x) => {
+    const a = Math.abs(v);
+    ctx.fillStyle = v >= 0 ? `rgba(88,166,255,${a})` : `rgba(240,136,62,${a})`;
+    ctx.fillRect(x * cw, y * ch, cw - 1, ch - 1);
+  }));
+  cv.onmousemove = e => {
+    const b = cv.getBoundingClientRect(), x = Math.floor((e.clientX - b.left) / b.width * 64), y = Math.floor((e.clientY - b.top) / b.height * 24);
+    if (D.pe[y] && D.pe[y][x] !== undefined) $("#peval").innerHTML = `position <b style="color:var(--txt)">${y}</b>, dimension <b style="color:var(--txt)">${x}</b> (${x % 2 ? "cos" : "sin"}) = <b style="color:${D.pe[y][x] >= 0 ? "var(--blue)" : "var(--orange)"}">${D.pe[y][x].toFixed(3)}</b>`;
+  };
+};
+
+W.attention = el => {
+  el.innerHTML = `<h4>Query · Key · Value</h4>
+  <div class="row" style="gap:28px;align-items:flex-start">
+   <div style="flex:1;min-width:320px">
+    <div class="formula">Attention(Q, K, V) = softmax( Q·Kᵀ / √d ) · V</div>
+    <div class="flow" style="margin-top:16px">
+     <div class="blk" style="border-color:var(--blue)"><b style="color:var(--blue)">Query</b><small>what am I looking for?</small></div>
+     <div class="blk" style="border-color:var(--orange)"><b style="color:var(--orange)">Key</b><small>what do I contain?</small></div>
+     <div class="blk" style="border-color:var(--green)"><b style="color:var(--green)">Value</b><small>what do I pass on?</small></div></div>
+    <p style="margin-top:16px">Every word compares its <b style="color:var(--blue)">query</b> with every word's <b style="color:var(--orange)">key</b>. The scores become percentages, which decide how much of each word's <b style="color:var(--green)">value</b> to mix in.</p>
+    <p><b>Multi-head:</b> 128 numbers are split into <b>4 heads × 32</b>. Each head runs its own attention, so each can focus on something different. Then the heads are joined back to 128.</p>
+   </div>
+   <div><div class="lbl" style="margin-top:0">Real encoder self-attention · last layer, heads averaged</div>
+    <p class="hint" style="max-width:520px">For “${esc(D.question)}”, each row shows where that word looks. Every row adds up to 100%. Hover a cell.</p>
+    <div id="encheat"></div></div></div>`;
+  $("#encheat").appendChild(heat(D.src, D.src, D.enc, "88,166,255"));
+};
+
+W.feedforward = el => {
+  el.innerHTML = `<h4>Expand → ReLU → shrink, for each word separately</h4><p class="hint">Attention mixes information <i>between</i> words; the feed-forward network processes <i>each</i> word on its own.</p>
+  <div class="flow">
+   <div class="blk"><b>input</b><small>128 numbers</small></div><div class="ar">→</div>
+   <div class="blk" style="border-color:var(--blue)"><b style="color:var(--blue)">Linear</b><small>128 → 512</small></div><div class="ar">→</div>
+   <div class="blk" style="border-color:var(--yellow)"><b style="color:var(--yellow)">ReLU</b><small>max(0, x)</small></div><div class="ar">→</div>
+   <div class="blk"><b>Dropout</b><small>10%</small></div><div class="ar">→</div>
+   <div class="blk" style="border-color:var(--blue)"><b style="color:var(--blue)">Linear</b><small>512 → 128</small></div><div class="ar">→</div>
+   <div class="blk"><b>output</b><small>128 numbers</small></div></div>`;
+};
+
+W.masks = el => {
+  const toks = ["<BOS>", "the", "fee", "is", "500", ".", "<EOS>", "x"];
+  el.innerHTML = `<h4>Build a target mask</h4><p class="hint">Rows = the word being predicted. Columns = words it may look at. Drag the sliders.</p>
+  <div class="row"><label>Answer length <b id="mLv">5</b> <input type="range" id="mL" min="2" max="7" value="5"></label>
+  <label style="margin-left:24px">Padding tokens <b id="mPv">0</b> <input type="range" id="mP" min="0" max="3" value="0"></label></div>
+  <div style="margin-top:16px;overflow:auto" id="mgrid"></div>
+  <div class="legend"><span style="--c:var(--green)">allowed</span><span style="--c:var(--pink)">future (causal mask)</span><span style="--c:#5c6672">padding</span></div>`;
+  const draw = () => {
+    const L = +$("#mL").value, Pd = Math.min(+$("#mP").value, L - 1);
+    $("#mLv").textContent = L; $("#mPv").textContent = Pd;
+    const real = toks.slice(0, L - Pd), all = [...real, ...Array(Pd).fill("<PAD>")];
+    let h = `<div class="mgrid" style="grid-template-columns:70px repeat(${L},54px)"><div></div>` + all.map(t => `<div class="mono" style="text-align:center;color:${t.startsWith("<") ? "var(--yellow)" : "var(--txt)"};font-size:12px">${esc(t)}</div>`).join("");
+    all.forEach((r, i) => {
+      h += `<div class="mono" style="display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-size:12px;color:${r.startsWith("<") ? "var(--yellow)" : "var(--txt)"}">${esc(r)}</div>`;
+      all.forEach((c, k) => { const pad = k >= L - Pd, fut = k > i; h += `<div class="c ${pad ? "pd" : fut ? "fut" : "ok"}">${pad ? "·" : fut ? "×" : "✓"}</div>`; });
+    });
+    $("#mgrid").innerHTML = h + "</div>";
+  };
+  $("#mL").oninput = draw; $("#mP").oninput = draw; draw();
+};
+
+function stackHTML(title, color, rows, n) {
+  return `<div class="stack" style="--c:${color}"><div class="t">${title}</div>${rows.map(r => r === "+" ? `<div class="an">Add &amp; Norm</div>` : `<div class="sl"><span>${r[0]}</span><i>${r[1]}</i></div>`).join("")}<div class="an">repeated × ${n}</div></div>`;
+}
+W.encoder = el => {
+  el.innerHTML = `<h4>One encoder layer, stacked 3 times</h4><p class="hint">Each sub-layer is wrapped in <b>Add &amp; Norm</b>: <code>x = LayerNorm(x + Dropout(SubLayer(x)))</code>. "Add" keeps the original information (a residual connection), and "Norm" keeps the numbers stable.</p>
+  <div class="row" style="align-items:center;gap:24px">
+   <div class="blk"><b>embedded question</b><small>(B, Ls, 128)</small></div><div class="ar" style="font-size:24px;color:var(--faint)">→</div>
+   ${stackHTML("EncoderLayer", "var(--blue)", [["Self-Attention", "attention.py"], "+", ["Feed-Forward", "feed_forward.py"], "+"], 3)}
+   <div class="ar" style="font-size:24px;color:var(--faint)">→</div><div class="blk" style="border-color:var(--teal)"><b style="color:var(--teal)">memory</b><small>(B, Ls, 128)</small></div></div>`;
+};
+
+W.decoder = el => {
+  el.innerHTML = `<h4>Three sub-layers, and the bridge between question and answer</h4>
+  <div class="row" style="align-items:flex-start;gap:30px">
+   ${stackHTML("DecoderLayer", "var(--purple)", [["Masked Self-Attention", "answer → answer"], "+", ["Cross-Attention", "answer → question"], "+", ["Feed-Forward", "each word"], "+"], 3)}
+   <div><div class="lbl" style="margin-top:0">Real cross-attention · last decoder layer</div>
+    <p class="hint" style="max-width:560px">Rows = answer words being written; columns = question words. Real attention isn't always human-readable, so compare the heads: each one learns its own pattern.</p>
+    <div class="row" id="headbtns" style="gap:8px;margin-bottom:12px"></div><div id="crossheat"></div></div></div>`;
+  const show = h => {
+    $("#crossheat").innerHTML = "";
+    $("#crossheat").appendChild(heat(D.tgt, D.src, h < 0 ? D.cross : D.cross_heads[h], "188,140,255"));
+    document.querySelectorAll("#headbtns .btn").forEach(b => b.classList.toggle("on", +b.dataset.h === h));
+  };
+  $("#headbtns").innerHTML = [-1, 0, 1, 2, 3].map(h => `<button class="btn" data-h="${h}">${h < 0 ? "Average" : "Head " + (h + 1)}</button>`).join("");
+  document.querySelectorAll("#headbtns .btn").forEach(b => b.onclick = () => show(+b.dataset.h));
+  show(-1);
+};
+
+W.model = el => {
+  el.innerHTML = `<h4>model.py builds nothing new. It connects steps 1–6.</h4>
+  <svg viewBox="0 0 1100 330" style="width:100%;height:auto">
+   ${box(20, 40, 170, 60, "question ids", "#e6edf3")}${box(250, 40, 170, 60, "① Embedding", "#f0883e")}${box(480, 25, 220, 90, "⑤ Encoder ×3", "#58a6ff")}
+   ${box(20, 210, 170, 60, "answer-so-far", "#e6edf3")}${box(250, 210, 170, 60, "① Embedding", "#f0883e")}${box(480, 195, 220, 90, "⑥ Decoder ×3", "#bc8cff")}
+   ${box(770, 210, 150, 60, "Linear", "#3fb950")}${box(960, 210, 120, 60, "scores", "#3fb950")}
+   ${arr(190, 70, 248, 70)}${arr(420, 70, 478, 70)}${arr(190, 240, 248, 240)}${arr(420, 240, 478, 240)}${arr(700, 240, 768, 240)}${arr(920, 240, 958, 240)}
+   <path d="M590 115 V193" stroke="#39c5cf" stroke-width="4" fill="none" marker-end="url(#ah2)"/>
+   <text x="604" y="160" fill="#39c5cf" font-size="15" font-family="system-ui" font-weight="700">memory → cross-attention</text>
+   <text x="250" y="132" fill="#8b949e" font-size="14" font-family="ui-monospace,monospace">+ source mask ④</text>
+   <text x="250" y="302" fill="#8b949e" font-size="14" font-family="ui-monospace,monospace">+ target mask ④</text>
+   <text x="480" y="140" fill="#8b949e" font-size="13" font-family="ui-monospace,monospace">contains ② attention + ③ feed-forward</text>
+  </svg>`;
+};
+function box(x, y, w, h, t, c) { return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="#1e2530" stroke="${c}" stroke-width="2"/><text x="${x + w / 2}" y="${y + h / 2 + 6}" text-anchor="middle" fill="${c}" font-size="17" font-weight="700" font-family="system-ui,Segoe UI,sans-serif">${esc(t)}</text>`; }
+function arr(x1, y1, x2, y2) { return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#5c6672" stroke-width="3" marker-end="url(#ah)"/>`; }
+
+W.train = el => {
+  const seq = ["<BOS>", "the", "fee", "structure", "depends", "…", "<EOS>"];
+  const cur = D.curve, best = cur.reduce((a, b) => b[2] < a[2] ? b : a);
+  const X = e => 60 + (e - 1) / 99 * 600, maxL = Math.max(...cur.map(c => Math.max(c[1], c[2]))), Y = v => 20 + (1 - v / maxL) * 220;
+  const line = k => cur.map(c => `${X(c[0]).toFixed(1)},${Y(c[k]).toFixed(1)}`).join(" ");
+  el.innerHTML = `<h4>Teacher forcing: every position is a next-word quiz</h4>
+  <div class="tf">
+   <div class="h">target</div>${seq.map(t => tokChip(t)).join("")}
+   <div class="h" style="color:var(--blue)">decoder input<small>target[:, :-1]</small></div>${seq.slice(0, -1).map(t => tokChip(t)).join("")}<div class="mono" style="color:var(--blue);font-size:13px">drop last</div>
+   <div class="h" style="color:var(--green)">expected output<small>target[:, 1:]</small></div>${seq.slice(1).map(t => tokChip(t)).join("")}<div class="mono" style="color:var(--green);font-size:13px">drop first</div>
+  </div>
+  <p class="hint" style="margin-top:12px">Reading down a column: having seen “&lt;BOS&gt; the”, the model must predict “fee”.</p>
+  <div class="grid2" style="margin-top:22px">
+   <div><div class="lbl" style="margin-top:0">The 5 steps, every batch</div>
+    <div class="flow" style="flex-direction:column;gap:7px">
+     ${[["1", "Clear", "optimizer.zero_grad()", "var(--blue)"], ["2", "Forward + loss", "loss = run_one_batch(...)", "var(--purple)"], ["3", "Backward", "loss.backward()", "var(--orange)"], ["4", "Clip", "clip_grad_norm_(..., 1.0)", "var(--yellow)"], ["5", "Step", "optimizer.step()", "var(--green)"]]
+       .map(s => `<div class="blk" style="display:flex;gap:14px;align-items:center;text-align:left;border-color:${s[3]}"><b style="color:${s[3]};font-size:20px;display:inline">${s[0]}</b><span><b style="display:inline">${s[1]}</b> <small style="margin-left:6px">${s[2]}</small></span></div>`).join("")}
+    </div></div>
+   <div><div class="lbl" style="margin-top:0">Real training run · loss over 100 epochs</div>
+    <svg viewBox="0 0 700 290" style="width:100%;height:auto;background:var(--bg2);border-radius:12px">
+     ${[0, 1, 2, 3, 4].map(v => v <= maxL ? `<line x1="60" x2="660" y1="${Y(v)}" y2="${Y(v)}" stroke="#30363d"/><text x="50" y="${Y(v) + 4}" fill="#8b949e" font-size="12" text-anchor="end" font-family="monospace">${v}</text>` : "").join("")}
+     ${[1, 25, 50, 75, 100].map(e => `<text x="${X(e)}" y="268" fill="#8b949e" font-size="12" text-anchor="middle" font-family="monospace">${e}</text>`).join("")}
+     <text x="360" y="286" fill="#5c6672" font-size="12" text-anchor="middle" font-family="system-ui">epoch</text>
+     <polyline points="${line(1)}" fill="none" stroke="#58a6ff" stroke-width="2.5"/>
+     <polyline points="${line(2)}" fill="none" stroke="#3fb950" stroke-width="2.5"/>
+     <circle cx="${X(best[0])}" cy="${Y(best[2])}" r="6" fill="#e3b341"/>
+     <text x="${X(best[0])}" y="${Y(best[2]) - 14}" fill="#e3b341" font-size="13" text-anchor="middle" font-family="system-ui" font-weight="700">best · saved (epoch ${best[0]})</text>
+     <rect x="470" y="34" width="12" height="12" fill="#58a6ff"/><text x="490" y="45" fill="#e6edf3" font-size="13" font-family="system-ui">train loss</text>
+     <rect x="570" y="34" width="12" height="12" fill="#3fb950"/><text x="590" y="45" fill="#e6edf3" font-size="13" font-family="system-ui">val loss</text>
+    </svg></div></div>`;
+};
+
+W.chat = el => {
+  el.innerHTML = `<h4>Watch the real model write its answer</h4><p class="hint">Question: “${esc(D.question)}”. At every step the decoder scores all ${Object.keys(D.vocab).length} words; greedy decoding takes the top one. These are the model's real probabilities.</p>
+  <div class="row" style="gap:8px;margin-bottom:16px"><button class="btn" id="gBack">← Back</button><button class="btn on" id="gNext">Next word →</button><button class="btn" id="gReset">Reset</button><span class="mono" id="gStep" style="color:var(--dim);margin-left:8px"></span></div>
+  <div class="grid2"><div><div class="lbl" style="margin-top:0">decoder input so far</div><div class="chips" id="gIn"></div>
+   <div class="lbl">answer</div><div id="gAns" class="mono" style="font-size:17px;color:var(--teal);min-height:28px"></div></div>
+   <div><div class="lbl" style="margin-top:0">top-5 next-word probabilities</div><div class="bars" id="gBars"></div></div></div>`;
+  let s = 0; const N = D.steps.length;
+  const draw = () => {
+    const st = D.steps[s];
+    $("#gIn").innerHTML = st.input.map(t => tokChip(t)).join("");
+    $("#gBars").innerHTML = st.top.map((t, i) => `<div class="bar1 ${i ? "" : "top"}"><span class="w">${esc(t[0])}</span><span class="tr"><i style="width:${(t[1] * 100).toFixed(1)}%;${i ? "background:#4b5563" : ""}"></i></span><span>${(t[1] * 100).toFixed(1)}%</span></div>`).join("");
+    const words = D.steps.slice(0, s + 1).map(x => x.top[0][0]).filter(w => w !== "<EOS>");
+    $("#gAns").textContent = words.join(" ").replace(/\s+([.,!?])/g, "$1") + (st.top[0][0] === "<EOS>" ? "   ✓ stopped at <EOS>" : " …");
+    $("#gStep").textContent = `step ${s + 1} of ${N}`;
+    $("#gBack").disabled = s === 0; $("#gNext").disabled = s === N - 1;
+  };
+  $("#gNext").onclick = () => { if (s < N - 1) { s++; draw(); } };
+  $("#gBack").onclick = () => { if (s > 0) { s--; draw(); } };
+  $("#gReset").onclick = () => { s = 0; draw(); };
+  draw();
+};
+
+W.run = el => {
+  el.innerHTML = `<h4>Run it in your terminal</h4>
+  <div class="term"><span class="p">$</span> <span class="c">pip install -r requirements.txt</span>   <span class="o"># or the CUDA build from pytorch.org</span>
+
+<span class="p">$</span> <span class="c">python test_model.py</span>            <span class="o"># walk through steps 1–7, print shapes, check masks</span>
+<span class="o">1        embedded question          (2, 6, 128)      (B, Ls, D) one vector per word
+2        attention weights          (2, 4, 6, 6)     (B, H, Lq, Lk) who looks at whom
+5        encoder memory             (2, 6, 128)      (B, Ls, D) understood question
+7        final scores               (2, 5, 50)       (B, Lt, vocab) score per word</span>
+<span class="g">All checks passed.</span>
+
+<span class="p">$</span> <span class="c">python train.py</span>
+<span class="o">Epoch   1/100 | train loss ${D.curve[0][1].toFixed(4)} | val loss ${D.curve[0][2].toFixed(4)}  <- saved
+...
+Epoch 100/100 | train loss ${D.curve[99][1].toFixed(4)} | val loss ${D.curve[99][2].toFixed(4)}</span>
+
+<span class="p">$</span> <span class="c">python chat.py</span>
+<span class="b">Student: ${esc(D.question)}</span>
+<span class="g">Chatbot: ${esc(D.answer)}</span></div>`;
+};
+
+/* ================= sections ================= */
+const S = [
+ {id: "config", n: "1", g: "Setup", title: "The control panel", file: "config.py", color: "var(--yellow)",
+  sub: "Every setting in one place: file paths, special token IDs, model size and training settings.",
+  why: "If the same number were typed in several files, changing one and forgetting another would break the program. With one config file, everything stays in sync.",
+  shapes: []},
+ {id: "tokenizer", n: "2", g: "Data", title: "Text ⇄ numbers", file: "tokenizer.py", color: "var(--orange)",
+  sub: "A neural network only understands numbers. The tokenizer gives every word an ID, and turns IDs back into words.",
+  why: "This is a simple word-level tokenizer: each word and punctuation mark gets one ID. Words never seen in training become <UNK>.",
+  shapes: [["text", "\"What is the fee?\""], ["ids", "[" + [2, ...["what","is","the","fee","?"].map(w => D.vocab[w] ?? 1), 3].join(", ") + "]"]]},
+ {id: "dataset", n: "3", g: "Data", title: "Q&A pairs → padded batches", file: "dataset.py", color: "var(--teal)",
+  sub: "Each pair becomes a question tensor (for the encoder) and an answer tensor (for the decoder), grouped into equal-length batches.",
+  why: "The question goes to the encoder; the answer is what the decoder learns to write. Both are wrapped in <BOS> … <EOS>.",
+  shapes: [["one pair", "(Ls,), (Lt,)"], ["one batch", "(B, Ls), (B, Lt)"]]},
+ {id: "embeddings", n: "4", g: "Build the Transformer", step: "Step 1", title: "Embeddings: IDs → vectors", file: "transformer/embeddings.py", color: "var(--orange)",
+  sub: "Each ID becomes 128 numbers that capture the word's meaning, plus a position pattern that tells the model where the word is.",
+  why: "Attention treats words as an unordered set. Without positional encoding, “what the fee” and “fee the what” would look identical.",
+  shapes: [["in", "(B, L)"], ["out", "(B, L, 128)"]]},
+ {id: "attention", n: "5", g: "Build the Transformer", step: "Step 2", title: "Multi-head attention", file: "transformer/attention.py", color: "var(--blue)",
+  sub: "The heart of the Transformer: every word decides which other words matter, and mixes in their information.",
+  why: "The same class does all three jobs: encoder self-attention, decoder masked self-attention and cross-attention. Only the inputs and mask change.",
+  shapes: [["Q", "(B, 4, Lq, 32)"], ["K, V", "(B, 4, Lk, 32)"], ["weights", "(B, 4, Lq, Lk)"], ["out", "(B, Lq, 128)"]]},
+ {id: "feedforward", n: "6", g: "Build the Transformer", step: "Step 3", title: "Feed-forward network", file: "transformer/feed_forward.py", color: "var(--yellow)",
+  sub: "A small two-layer network that processes each word's vector on its own, after attention has mixed them.",
+  why: "Attention only takes weighted averages. The feed-forward layer, with its ReLU, adds the non-linear “thinking” step.",
+  shapes: [["in", "(B, L, 128)"], ["hidden", "(B, L, 512)"], ["out", "(B, L, 128)"]]},
+ {id: "masks", n: "7", g: "Build the Transformer", step: "Step 4", title: "Masks: what not to look at", file: "transformer/masks.py", color: "var(--pink)",
+  sub: "Padding masks hide the filler zeros. The causal mask hides future words from the decoder.",
+  why: "Without the causal mask, the decoder would cheat during training by reading the next word instead of predicting it. True = blocked.",
+  shapes: [["source mask", "(B, 1, 1, Ls)"], ["target mask", "(B, 1, Lt, Lt)"]]},
+ {id: "encoder", n: "8", g: "Build the Transformer", step: "Step 5", title: "Encoder: understand the question", file: "transformer/encoder.py", color: "var(--blue)",
+  sub: "Self-attention + feed-forward, wrapped in Add & Norm, stacked 3 times. The output is the “memory” of the question.",
+  why: "Each layer refines the vectors. By the last layer, “fee” carries context from the whole question.",
+  shapes: [["in", "(B, Ls, 128)"], ["memory", "(B, Ls, 128)"]]},
+ {id: "decoder", n: "9", g: "Build the Transformer", step: "Step 6", title: "Decoder: write the answer", file: "transformer/decoder.py", color: "var(--purple)",
+  sub: "Masked self-attention over the answer so far, cross-attention to the question's memory, then feed-forward. Stacked 3 times.",
+  why: "Cross-attention is the bridge: the query comes from the answer, and the keys and values come from the encoder's memory.",
+  shapes: [["answer in", "(B, Lt, 128)"], ["memory", "(B, Ls, 128)"], ["out", "(B, Lt, 128)"]]},
+ {id: "model", n: "10", g: "Build the Transformer", step: "Step 7", title: "Wire it all together", file: "transformer/model.py", color: "var(--green)",
+  sub: "Embedding → encoder → decoder → linear layer. Separate encode() and decode() methods, so chat can reuse the memory.",
+  why: "The final Linear layer turns each 128-number vector into a score for every vocabulary word. The highest score is the prediction.",
+  shapes: [["question", "(B, Ls)"], ["answer", "(B, Lt)"], ["scores", "(B, Lt, vocab)"]]},
+ {id: "train", n: "11", g: "Train & chat", title: "Train the model", file: "train.py", color: "var(--purple)",
+  sub: "Teacher forcing, cross-entropy loss and the 5-step training loop. Only the best model by validation loss is saved.",
+  why: "The validation set holds 10% of the questions back, to check the model on questions it never studied.",
+  shapes: [["decoder input", "target[:, :-1]"], ["expected", "target[:, 1:]"]]},
+ {id: "chat", n: "12", g: "Train & chat", title: "Chat: greedy decoding", file: "chat.py", color: "var(--green)",
+  sub: "No correct answer to copy now. The decoder writes one word at a time, feeding each prediction back in, until <EOS>.",
+  why: "The encoder runs once per question; only the decoder runs at each step.",
+  shapes: [["memory", "computed once"], ["each step", "(1, t) → (1, t, vocab)"]]},
+ {id: "run", n: "13", g: "Train & chat", title: "Run it", file: "terminal", nav: "Run it", color: "var(--teal)",
+  sub: "Test, train, chat.", why: "", shapes: [], nocode: true},
+];
+
+/* ================= render ================= */
+let done = new Set();
+try { done = new Set(JSON.parse(localStorage.getItem("tfguide-done") || "[]")); } catch (_) {}
+const save = () => { try { localStorage.setItem("tfguide-done", JSON.stringify([...done])); } catch (_) {} };
+
+const nav = $("#nav"), host = $("#sections");
+let lastG = "";
+S.forEach(s => {
+  if (s.g !== lastG) { nav.insertAdjacentHTML("beforeend", `<div class="navgroup">${s.g}</div>`); lastG = s.g; }
+  nav.insertAdjacentHTML("beforeend", `<a href="#${s.id}" data-id="${s.id}"><span class="n">${s.n}</span><span>${s.step ? s.step + " · " : ""}<span class="f">${esc(s.nav || s.file.split("/").pop())}</span></span></a>`);
+  const sec = document.createElement("section");
+  sec.id = s.id;
+  sec.innerHTML = `<div class="shead"><div class="badge" style="border-color:${s.color};color:${s.color}">${s.n}</div><div>
+    <div class="kicker">${s.step ? s.step + " · " : ""}${esc(s.file)}</div><h2>${esc(s.title)}</h2><p class="sub">${esc(s.sub)}</p></div></div>
+    ${s.why ? `<div class="card why"><h3>Why</h3><p>${esc(s.why)}</p>${s.shapes.length ? `<div class="shapes">${s.shapes.map((x, i) => `${i ? '<span class="arrow">→</span>' : ""}<span class="shape">${esc(x[0])} <b>${esc(x[1])}</b></span>`).join("")}</div>` : ""}</div>` : ""}
+    <div class="vis" id="vis-${s.id}"></div>`;
+  host.appendChild(sec);
+  W[s.id]($(`#vis-${s.id}`, sec));
+  if (!s.nocode) sec.appendChild(codeViewer(s.id));
+  const b = document.createElement("button");
+  b.className = "done-btn"; sec.appendChild(b);
+  const sync = () => { b.classList.toggle("on", done.has(s.id)); b.textContent = done.has(s.id) ? "✓ Understood" : "Mark as understood";
+    nav.querySelector(`a[data-id="${s.id}"]`).classList.toggle("done", done.has(s.id));
+    $("#progbar").style.width = (done.size / S.length * 100) + "%"; $("#progtxt").textContent = `${done.size} of ${S.length} steps understood`; };
+  b.onclick = () => { done.has(s.id) ? done.delete(s.id) : done.add(s.id); save(); sync(); };
+  sync();
+});
+
+/* scroll spy */
+const links = [...nav.querySelectorAll("a")];
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(l => l.classList.toggle("on", l.dataset.id === e.target.id));
+}), { rootMargin: "-30% 0px -60% 0px" });
+document.querySelectorAll("section").forEach(s => io.observe(s));
+
+/* hero pipeline */
+(function () {
+  const svg = $("#pipesvg");
+  const defs = `<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5c6672"/></marker>
+   <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#39c5cf"/></marker></defs>`;
+  const L = (id, x, y, w, h, t, s, c) => `<a href="#${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="#1e2530" stroke="${c}" stroke-width="2"/>
+    <text x="${x + w / 2}" y="${y + h / 2 - (s ? 3 : -6)}" text-anchor="middle" fill="${c}" font-size="16.5" font-weight="700" font-family="system-ui,Segoe UI,sans-serif">${t}</text>
+    ${s ? `<text x="${x + w / 2}" y="${y + h / 2 + 17}" text-anchor="middle" fill="#8b949e" font-size="12.5" font-family="ui-monospace,Consolas,monospace">${s}</text>` : ""}</a>`;
+  svg.innerHTML = defs +
+    L("dataset", 10, 40, 150, 64, "Question", "dataset.py", "#e6edf3") +
+    L("tokenizer", 190, 40, 150, 64, "Tokenizer", "tokenizer.py", "#f0883e") +
+    L("embeddings", 370, 40, 160, 64, "Embedding", "step 1", "#f0883e") +
+    L("encoder", 565, 18, 220, 108, "ENCODER ×3", "step 5 · attention ②  ff ③", "#58a6ff") +
+    L("dataset", 10, 250, 150, 64, "Answer so far", "dataset.py", "#e6edf3") +
+    L("tokenizer", 190, 250, 150, 64, "Tokenizer", "tokenizer.py", "#f0883e") +
+    L("embeddings", 370, 250, 160, 64, "Embedding", "step 1", "#f0883e") +
+    L("decoder", 565, 228, 220, 108, "DECODER ×3", "step 6 · masks ④", "#bc8cff") +
+    L("model", 820, 250, 130, 64, "Linear", "step 7", "#3fb950") +
+    L("chat", 980, 250, 130, 64, "Next word", "chat.py", "#3fb950") +
+    L("train", 820, 40, 290, 64, "Training loop", "train.py · teacher forcing", "#bc8cff") +
+    [[160, 72, 188, 72], [340, 72, 368, 72], [530, 72, 563, 72], [160, 282, 188, 282], [340, 282, 368, 282], [530, 282, 563, 282], [785, 282, 818, 282], [950, 282, 978, 282]]
+      .map(a => `<line x1="${a[0]}" y1="${a[1]}" x2="${a[2]}" y2="${a[3]}" stroke="#5c6672" stroke-width="3" marker-end="url(#ah)"/>`).join("") +
+    `<path d="M675 126 V226" stroke="#39c5cf" stroke-width="4" fill="none" marker-end="url(#ah2)"/>
+     <text x="690" y="172" fill="#39c5cf" font-size="14" font-weight="700" font-family="system-ui">memory</text>
+     <text x="690" y="190" fill="#39c5cf" font-size="14" font-weight="700" font-family="system-ui">→ cross-attention</text>
+     <path d="M1045 250 V170 H965 V106" stroke="#5c6672" stroke-width="2.5" stroke-dasharray="6 6" fill="none" marker-end="url(#ah)"/>
+     <text x="975" y="160" fill="#8b949e" font-size="12.5" font-family="system-ui">loss vs. real answer</text>
+     <text x="10" y="380" fill="#5c6672" font-size="13" font-family="system-ui">The Transformer (steps 1–7) lives in the transformer/ folder · ② attention.py  ③ feed_forward.py  ④ masks.py  ⑦ model.py wires it all</text>`;
+})();
+</script>
+</body>
+</html>

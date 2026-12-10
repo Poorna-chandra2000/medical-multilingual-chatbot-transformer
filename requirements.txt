@@ -1,0 +1,19 @@
+# ---------------------------------------------------------------------
+# For pip users:   pip install -r requirements.txt
+# (uv users don't need this file: pyproject.toml has everything.
+#  Just run:  uv sync)
+#
+# The extra index gives the GPU (CUDA 13.2) build of PyTorch.
+# Without it, pip installs the CPU-only build on Windows and training
+# runs on the CPU. On an older NVIDIA driver, change cu132 to cu126.
+# ---------------------------------------------------------------------
+--extra-index-url https://download.pytorch.org/whl/cu132
+
+torch>=2.4
+numpy
+
+# Multilingual web demo (app.py) only
+transformers>=4.46
+sentencepiece
+protobuf
+gradio>=5

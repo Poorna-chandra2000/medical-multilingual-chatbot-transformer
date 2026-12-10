@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.pyc
+
+# Virtual environment (recreate with: uv sync)
+.venv/
+
+# Trained files (recreate with: uv run train.py)
+saved_model/*.pth
+
+# Cloned dataset source (only needed for prepare_data.py)
+MedQuAD/
