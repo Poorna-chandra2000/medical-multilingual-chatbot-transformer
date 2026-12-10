@@ -218,3 +218,6 @@ All of these settings are in `config.py`.
   appear only once in the data.
 - The data covers mostly rare and genetic conditions from NIH sites. It isn't a
   general medical knowledge base, and it can't give personal advice.
+=======
+# medical-multilingual-chatbot-transformer
+>>>>>>> 9f6b8dcc708caa0e34776ab1e46a1c6429864f49
